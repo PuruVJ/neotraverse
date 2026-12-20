@@ -95,10 +95,10 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 
 <div class="bench">
 	<div class="bench-toggle">
-		<button class:on={metric === 'throughput'} onclick={() => (metric = 'throughput')}>
+		<button aria-pressed={metric === 'throughput'} class:on={metric === 'throughput'} onclick={() => (metric = 'throughput')}>
 			Throughput <span class="hint">▲ higher is better</span>
 		</button>
-		<button class:on={metric === 'memory'} onclick={() => (metric = 'memory')}>
+		<button aria-pressed={metric === 'memory'} class:on={metric === 'memory'} onclick={() => (metric = 'memory')}>
 			Memory <span class="hint">▼ lower is better</span>
 		</button>
 	</div>

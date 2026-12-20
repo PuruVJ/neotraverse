@@ -190,7 +190,8 @@ The "used in production" band on the home page: headline, the download counter, 
 		width: max-content;
 		animation: slide 60s linear infinite;
 	}
-	.marquee:hover .track {
+	.marquee:hover .track,
+	.marquee:focus-within .track {
 		animation-play-state: paused;
 	}
 	.track a {

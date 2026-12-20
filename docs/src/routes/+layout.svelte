@@ -18,7 +18,7 @@
 	let { children } = $props();
 
 	const shellMeta = await meta();
-	const home = page.url.pathname === '/';
+	const home = $derived(page.url.pathname === '/');
 	// the phone menu: the same links as the header, the docs one opening the page list
 	const menu = LINKS.map((l) => ({ text: l.text, href: l.href, nav: l.text === 'docs' }));
 </script>
