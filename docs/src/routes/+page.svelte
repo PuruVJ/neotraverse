@@ -108,8 +108,6 @@
 		</a>
 	</div>
 
-	<div class="strip" aria-hidden="true"></div>
-
 	<div class="sheet">
 		<section aria-labelledby="inside-title">
 			<h2 id="inside-title" class="title">One walk, a lot of jobs.</h2>
@@ -184,13 +182,11 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 		z-index: -1;
 		background: var(--storm-light) right center / cover no-repeat;
 	}
-	:global(:root[data-theme='dark']) .art,
-	:global(:root[data-theme='dark']) .strip {
+	:global(:root[data-theme='dark']) .art {
 		background-image: var(--storm-dark);
 	}
 	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .art,
-		:global(:root:not([data-theme='light'])) .strip {
+		:global(:root:not([data-theme='light'])) .art {
 			background-image: var(--storm-dark);
 		}
 	}
@@ -261,8 +257,8 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 	}
 
 	.copy {
-		padding: 110px var(--pad) 64px max(var(--pad), calc((100% - 76rem) / 2 + var(--pad)));
-		max-width: calc(640px + max(0px, (100% - 76rem) / 2));
+		padding: 110px var(--pad) 64px max(var(--pad), calc((100% - 84rem) / 2 + var(--pad)));
+		max-width: calc(640px + max(0px, (100% - 84rem) / 2));
 	}
 	h1 {
 		font: 800 clamp(64px, 11vw, 148px) / 0.86 var(--display);
@@ -322,7 +318,7 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 
 	/* the rest: one centred sheet that flows down, no boxes */
 	.sheet {
-		max-width: 76rem;
+		max-width: 84rem;
 		margin: 0 auto;
 		padding: 0 var(--pad);
 	}
@@ -397,7 +393,7 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 
 	.speed {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		gap: 28px;
 		color: inherit;
 		text-decoration: none;
@@ -417,14 +413,6 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 	}
 	.speed:hover .more {
 		text-decoration-thickness: 2px;
-	}
-
-	/* a strip of the sea from the print, between the two halves */
-	.strip {
-		height: 50px;
-		margin-top: 96px;
-		background: var(--storm-light) left bottom / 1600px auto repeat-x;
-		opacity: 0.7;
 	}
 
 	.list {

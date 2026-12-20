@@ -170,17 +170,21 @@ a {
 	font-weight: 600;
 	background: none;
 }
-.og-sidebar .og-nav-link.og-active::before {
-	content: '';
-	position: absolute;
+/* the marker on the open page: ogygia's chip, slid between rows on page change, drawn as a gold bar */
+.og-sidebar .og-nav-chip {
+	background: none;
+	box-shadow: none;
+	border-radius: 0;
+}
+.og-sidebar .og-nav-chip::before {
 	left: 22px;
 	top: 7px;
 	bottom: 7px;
+	height: auto;
 	width: 5px;
+	border-radius: 0;
 	background: var(--gold);
-}
-.og-sidebar .og-nav-chip {
-	display: none;
+	transform: none;
 }
 .og-sidebar .og-nav-external {
 	font: 400 12.5px var(--mono);
@@ -834,4 +838,139 @@ a {
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation: none;
+}
+
+/* code fences with no language still leave room for the copy strip */
+.og-body pre:not([data-lang]):not([data-file]) {
+	padding-top: calc(18px + var(--og-chrome-h, 2.3rem));
+}
+
+/* ---------- pairs: words on the left, that section's code in a darker column on the right ----------
+   docs/pairs.js wraps each section in .og-pair > .og-words + .og-codes. */
+.og-words > :first-child {
+	margin-top: 0;
+}
+.og-codes:empty {
+	display: none;
+}
+@media (min-width: 1240px) {
+	.og-doc:has(.og-pair) {
+		--code-w: clamp(460px, 36vw, 620px);
+		grid-template-columns: minmax(0, 1fr) var(--code-w);
+		grid-template-rows: min-content min-content min-content 1fr;
+		background: linear-gradient(
+			to left,
+			var(--paper-2) calc(var(--code-w) - 1px),
+			var(--rule) 0 var(--code-w),
+			transparent 0
+		);
+	}
+	.og-doc:has(.og-pair) .og-article {
+		display: contents;
+	}
+	.og-doc:has(.og-pair) .og-eyebrow,
+	.og-doc:has(.og-pair) .og-title,
+	.og-doc:has(.og-pair) .og-summary {
+		grid-column: 1;
+		padding-inline: 56px;
+		margin: 0;
+	}
+	.og-doc:has(.og-pair) .og-eyebrow {
+		grid-row: 1;
+		padding-top: 34px;
+		padding-bottom: 18px;
+	}
+	.og-doc:has(.og-pair) .og-title {
+		grid-row: 2;
+	}
+	.og-doc:has(.og-pair) .og-summary {
+		grid-row: 3;
+		padding-top: 18px;
+		max-width: calc(40em + 112px);
+	}
+	.og-doc:has(.og-pair) .og-mtoc {
+		display: none;
+	}
+	.og-doc:has(.og-pair) .og-article > .og-body {
+		display: contents;
+	}
+	.og-doc:has(.og-pair) .og-article > :not(.og-eyebrow, .og-title, .og-summary, .og-mtoc, .og-body) {
+		grid-column: 1 / -1;
+		margin-inline: 0;
+		background: var(--paper);
+	}
+	.og-doc:has(.og-pair) .og-aside {
+		grid-column: 2;
+		grid-row: 1 / 5;
+		position: static;
+		border-left: 0;
+		padding: 34px 28px 24px;
+		max-height: 30rem;
+		overflow-y: auto;
+	}
+	.og-doc:has(.og-pair) .og-toc {
+		position: static;
+	}
+	.og-pair {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		border-top: 1px solid var(--rule);
+	}
+	/* the first pair sits right under the title, its code under the outline */
+	.og-body > .og-pair:first-child {
+		display: contents;
+	}
+	.og-body > .og-pair:first-child > .og-words {
+		grid-column: 1;
+		grid-row: 4 / 6;
+		padding-top: 34px;
+	}
+	.og-body > .og-pair:first-child > .og-codes {
+		grid-column: 2;
+		grid-row: 5;
+		padding-top: 0;
+	}
+	.og-words {
+		grid-column: 1;
+		min-width: 0;
+		padding: 40px 56px 48px;
+	}
+	.og-words > * {
+		max-width: 46rem;
+	}
+	.og-codes {
+		grid-column: 2;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding: 40px 28px;
+	}
+	.og-codes:empty {
+		display: block;
+	}
+	.og-codes > * {
+		margin: 0 !important;
+	}
+	.og-codes pre {
+		background: var(--paper) !important;
+		font-size: 13px;
+	}
+	/* the pair draws the rule, so a heading inside needs no rule or pull of its own */
+	.og-body .og-words h2,
+	.og-body .og-words h3 {
+		margin-top: 0;
+		border-bottom: 0;
+		padding-bottom: 0;
+	}
+	/* a smaller section (an h3) hangs off a hairline, not a full rule */
+	.og-pair:has(> .og-words > h3:first-child) {
+		border-top-color: var(--hair);
+	}
+}
+@media (max-width: 1239px) {
+	.og-pair + .og-pair {
+		margin-top: 2.4em;
+	}
 }

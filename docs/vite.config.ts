@@ -6,6 +6,7 @@ import { content } from '@ogygia/content/vite';
 import { ogygia } from 'ogygia/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { fetchNpmDownloads } from './scripts/fetch-npm-downloads.mjs';
+import { pairs } from './pairs.js';
 
 const DOCS_DIR = dirname(fileURLToPath(import.meta.url));
 const NPM_DOWNLOADS_JSON = join(DOCS_DIR, 'src/lib/data/npm-downloads.json');
@@ -35,5 +36,5 @@ function npmDownloads(): Plugin {
 export default defineConfig({
 	// the benchmarks page imports bench/*.json and package.json from the library package
 	server: { fs: { allow: ['..'] } },
-	plugins: [npmDownloads(), ogygia(), content({ markdown: {} }), sveltekit()],
+	plugins: [pairs(), npmDownloads(), ogygia(), content({ markdown: {} }), sveltekit()],
 });

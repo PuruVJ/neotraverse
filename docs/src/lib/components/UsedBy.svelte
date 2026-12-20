@@ -24,8 +24,11 @@ The "used in production" band on the home page: headline, the download counter, 
 		...companies.filter((c) => c.tier === 'community'),
 	];
 
-	/** Twice over, so the marquee loops without a seam. */
-	const marqueeItems = [...withLogo, ...withLogo];
+	/**
+	 * Six times over, so each half of the track is wider than a big screen and the loop never shows
+	 * an empty end. The track slides by half, then starts again.
+	 */
+	const marqueeItems = Array.from({ length: 6 }, () => withLogo).flat();
 
 	const enterprise = companies
 		.filter((c) => c.tier === 'enterprise')
@@ -122,7 +125,7 @@ The "used in production" band on the home page: headline, the download counter, 
 	}
 	.top,
 	.bottom {
-		max-width: 76rem;
+		max-width: 84rem;
 		margin: 0 auto;
 		padding: 0 var(--pad, 28px);
 		display: grid;
@@ -198,7 +201,7 @@ The "used in production" band on the home page: headline, the download counter, 
 	.track {
 		display: flex;
 		width: max-content;
-		animation: slide 60s linear infinite;
+		animation: slide 90s linear infinite;
 	}
 	.marquee:hover .track,
 	.marquee:focus-within .track {
