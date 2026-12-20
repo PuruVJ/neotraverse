@@ -74,9 +74,9 @@ export function print({ ink }) {
 	const r = rng(81);
 	let lightClouds = '';
 	let darkClouds = '';
-	for (let i = 0; i < 80; i++) {
-		// clouds gather on the right, where the bolt comes out of them
-		const x = 380 + Math.pow(r(), 0.7) * 1300;
+	for (let i = 0; i < 115; i++) {
+		// clouds across the whole sky, a little thicker on the right where the bolt comes out
+		const x = -150 + Math.pow(r(), 0.85) * 1900;
 		const y = -30 + r() * 250;
 		const rx = 70 + r() * 160;
 		const ry = 22 + r() * 48;
@@ -85,8 +85,8 @@ export function print({ ink }) {
 			darkClouds += `<ellipse cx="${f1(x + 20)}" cy="${f1(y + ry * 0.5)}" rx="${f1(rx * 0.7)}" ry="${f1(ry * 0.55)}" fill="#fff" opacity="${f1(0.5 + r() * 0.5)}"/>`;
 	}
 	let rain = '';
-	for (let i = 0; i < 300; i++) {
-		const x = 300 + r() * 1350;
+	for (let i = 0; i < 400; i++) {
+		const x = -40 + r() * 1700;
 		const y = 170 + r() * 360;
 		const l = 30 + r() * 60;
 		rain += `<path d="M${f1(x)} ${f1(y)}l${f1(-l * 0.2)} ${f1(l)}" stroke-width=".7"/>`;
@@ -114,7 +114,7 @@ export function print({ ink }) {
 <radialGradient id="lit" cx="1120" cy="260" r="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <mask id="mc1" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><g filter="url(#soft)">${lightClouds}</g><rect width="${VW}" height="${VH}" fill="url(#lit)"/></mask>
 <mask id="mc2" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><g filter="url(#soft)">${darkClouds}</g><rect width="${VW}" height="${VH}" fill="url(#lit)"/></mask>
-<linearGradient id="fade" x1="0" x2="1"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/></linearGradient>
+<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff"/></linearGradient>
 <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect width="${VW}" height="${VH}" fill="url(#fade)"/></mask>
 <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect width="${VW}" height="${VH}" fill="#fff"/><g stroke="#000" fill="none" stroke-linejoin="round" stroke-linecap="round">${casing}</g></mask></defs>
 <g mask="url(#cut)"><g mask="url(#m)" filter="url(#wob)">

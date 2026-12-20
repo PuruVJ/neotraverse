@@ -279,6 +279,11 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 		color: var(--ink-2);
 		margin: 16px 0 0;
 		max-width: 520px;
+		/* a soft halo of paper, so the rain behind never cuts through the words */
+		text-shadow:
+			0 0 2px var(--paper),
+			0 0 6px var(--paper),
+			0 0 12px var(--paper);
 	}
 	.btns {
 		display: flex;
