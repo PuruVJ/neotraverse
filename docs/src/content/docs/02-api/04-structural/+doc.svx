@@ -1,17 +1,24 @@
 ---
 title: Structural helpers
 redirect_from: guide/api/structural
+summary: Remove values, cut off deep parts, compare, freeze, turn circular objects into JSON, and diff and patch.
 ---
 
-Import as `import * as t from 'neotraverse'`.
+These change the shape of an object, or compare two of them.
+
+```ts twoslash
+import * as t from 'neotraverse';
+```
 
 ## deleteWhere · prune {#prune}
 
-`t.deleteWhere` returns a new tree with matching nodes removed (`map` + `ctx.remove()`). `t.prune` keeps nodes where the predicate is true (inverse). Map/Set stay whole leaves unless [descendIntoMapSet](/concepts/options) is set.
+`t.deleteWhere` gives you a new object with every matching value removed. Under the hood it's `map` with `ctx.remove()`. `t.prune` does the opposite and keeps the values where your check is true. Maps and Sets count as one value here, unless you set [descendIntoMapSet](/concepts/options).
 
-### Example: redact secrets
+### Removing secrets
 
-```ts
+Strip what shouldn't leave your server before you log an object or send it on. The check here looks at the value, but you can just as well look at the key, with `ctx.key === 'password'`. You get a new object back, and the one you passed in stays as it was.
+
+```ts twoslash
 import * as t from 'neotraverse';
 
 const apiPayload = {
@@ -20,38 +27,32 @@ const apiPayload = {
   profile: { email: 'a@example.com', password: 'hunter2' }
 };
 
-const safe = t.deleteWhere(
-  structuredClone(apiPayload),
-  (_, x) => x === 'secret' || x === 'hunter2'
-);
-// drops matching nodes; original apiPayload unchanged if you cloned first
+const safe = t.deleteWhere(apiPayload, (_, x) => x === 'secret' || x === 'hunter2');
+// → { user: 'alice', profile: { email: 'a@example.com' } }
+// apiPayload is unchanged
 ```
 
 ## pruneDeep {#pruneDeep}
 
-Replace nodes deeper than `maxDepth` with a sentinel (default `null`). Unlike the `maxDepth` **option**, this does not throw.
+`t.pruneDeep(obj, maxDepth)` swaps everything deeper than `maxDepth` for a placeholder (`null` by default). Unlike the `maxDepth` **option**, this doesn't throw. It replaces the deep parts and carries on.
 
-### Example
-
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const deep = { a: { b: { c: { d: 1 } } } };
 t.pruneDeep(deep, 2);
-// → { a: { b: null } } (depth counted from root)
+// → { a: { b: { c: null } } } (depth counted from root)
 ```
 
 ## deepEqual {#deepEqual}
 
-Structural compare with an explicit per-type contract (Dates by time, RegExp by source+flags, etc.). Optional `compareFn` can override pairs. Not guaranteed to match `t.clone()` byte-for-byte (e.g. `Error` fields).
+`t.deepEqual(a, b)` checks if two values have the same contents. Each type has its own rule: Dates are compared by time, RegExps by source and flags, and so on. You can pass a `compareFn` to decide some pairs yourself. It won't always agree with `t.clone()` on every detail (for example the fields on an `Error`).
 
 ## toJSON {#toJSON}
 
-`JSON.stringify` after a walk; circular references become `null` (configurable via `cycle`).
+`t.toJSON(obj)` walks the object and then calls `JSON.stringify`. Circular references become `null`, so it doesn't throw like `JSON.stringify` does. You can change that with the `cycle` option.
 
-### Example
-
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const graph: any = { name: 'root' };
@@ -62,9 +63,7 @@ console.log(t.toJSON(graph)); // {"name":"root","self":null}
 
 ## freeze {#freeze}
 
-Deep-freeze in place (children before parents). Pair with `t.clone` when you need an immutable snapshot.
-
-### Example
+`t.freeze(obj)` deep-freezes the object in place, children first and then parents. It freezes the original, so if you want a frozen copy, clone it first.
 
 ```ts
 import * as t from 'neotraverse';
@@ -75,11 +74,9 @@ const snapshot = t.freeze(t.clone(liveConfig));
 
 ## diff · patch {#diff}
 
-RFC 6902 subset (`add` / `remove` / `replace`). `t.diff(a, b)` returns ops; `t.patch(clone(a), ops)` applies them. Acyclic trees only.
+`t.diff(a, b)` tells you what changed between two objects, as JSON Patch operations (the `add`, `remove` and `replace` part of RFC 6902). `t.patch(obj, ops)` applies them. Neither works on circular objects.
 
-### Example
-
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const v1 = { title: 'Hi', items: [1, 2] };
@@ -87,5 +84,5 @@ const v2 = { title: 'Hello', items: [1, 3], extra: true };
 
 const ops = t.diff(v1, v2);
 const v2FromV1 = t.patch(structuredClone(v1), ops);
-// v2FromV1 deep-equals v2 (acyclic trees)
+// v2FromV1 deep-equals v2
 ```

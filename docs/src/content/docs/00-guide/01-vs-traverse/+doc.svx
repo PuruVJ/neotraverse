@@ -1,39 +1,40 @@
 ---
 title: neotraverse vs traverse
+summary: What stays the same, what's new, and which neotraverse import to use if you're coming from traverse.
 ---
 
-[`traverse`](https://github.com/ljharb/js-traverse) is the classic `this`-bound walker. **neotraverse** keeps that API as a drop-in (now at `neotraverse/legacy`), ships a **utility-first functional** API as the default `neotraverse` export, and hardens the engine for real-world JSON and config trees.
+[`traverse`](https://github.com/ljharb/js-traverse) is the original library, where the callback gets its context through `this`. neotraverse keeps that exact API at `neotraverse/legacy`, so switching is one line. The default `neotraverse` import is something newer: a set of plain functions that are faster, safer on untrusted JSON, and tree-shakeable.
 
-::: tip Pick your path
-**Stay on `traverse` syntax?** `import traverse from 'neotraverse/legacy'`, one-line swap.
+::: tip Which one do I pick?
+**Want to keep your `traverse` code as it is?** Use `import traverse from 'neotraverse/legacy'`. One line and you're done.
 
-**Starting fresh or want tree-shaking?** `import { forEach } from 'neotraverse'`.
+**Starting fresh, or want a smaller bundle?** Use `import { forEach } from 'neotraverse'`.
 
-**Step-by-step upgrade?** See [Migrating from traverse](/migrating/migration).
+**Want to move over step by step?** Read [migrating from traverse](/migrating/migration).
 :::
 
-## At a glance
+## Side by side
 
-|                          | `traverse`                  | **neotraverse**                                                                                                                          |
-| ------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Dependencies**         | Ships with runtime deps     | **Zero**, no polyfills                                                                                                                   |
-| **Types**                | `@types/traverse`           | **Built in**                                                                                                                             |
-| **Untrusted JSON**       | Classic behaviour           | **Hardened**, pollution & injection safe ([Security](/concepts/security))                                                                   |
-| **Throughput**           | Baseline                    | **~3×** drop-in (`neotraverse/legacy`) · **~5×** functional API (`neotraverse`, up to **~10×** on core walks, [Benchmarks](/reference/benchmarks)) |
-| **Memory / walk**        | Baseline                    | **~2×** less allocation (drop-in) · **~6×** less (functional, up to **~11×** on wide `forEach`, [Benchmarks](/reference/benchmarks))               |
-| **Bundle (functional)**  | Monolithic import           | **Tree-shakeable** (`sideEffects: false`), [~2 to 6 KB brotli](/guide/introduction#bundle-size-brotli) for typical apps                               |
-| **Default API**          | `traverse(obj).forEach(fn)` | **Functional** on `neotraverse`; classic drop-in on `neotraverse/legacy`                                                                 |
-| **Recommended new code** | -                           | `neotraverse`, `forEach(obj, (ctx, x) => …)`                                                                                             |
+|                          | `traverse`                  | neotraverse                                                                                                          |
+| ------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Dependencies             | Has runtime dependencies    | Zero, no polyfills                                                                                                   |
+| Types                    | `@types/traverse`           | Built in                                                                                                             |
+| Untrusted JSON           | No special handling         | Safe against prototype pollution and injection ([security](/concepts/security))                                      |
+| Speed                    | Baseline                    | ~3× on `neotraverse/legacy`, ~5× with the functions, up to ~10× on core walks ([benchmarks](/reference/benchmarks))  |
+| Memory per walk          | Baseline                    | ~2× less on legacy, ~6× less with the functions, up to ~11× on a wide `forEach` ([benchmarks](/reference/benchmarks)) |
+| Bundle                   | You get all of it           | Tree-shakeable, [about 2 to 6 KB brotli](/guide/introduction#bundle-size-brotli) for most apps                       |
+| Default API              | `traverse(obj).forEach(fn)` | Functions on `neotraverse`, the old API on `neotraverse/legacy`                                                      |
+| For new code             | -                           | `neotraverse`, like `forEach(obj, (ctx, x) => …)`                                                                    |
 
 ## What stays the same
 
-On the **legacy** build, the mental model is unchanged:
+If you use the legacy build, nothing about how you think changes:
 
-- `traverse(obj)` returns an instance with `.forEach`, `.map`, `.reduce`, `.paths`, `.nodes`, `.clone`, `.get`, `.set`, `.has`
-- Callbacks use **`this`** as the traversal context (`this.update`, `this.path`, `this.isLeaf`, …)
-- Options and return shapes match what you already know from `traverse`
+- `traverse(obj)` gives you an object with `.forEach`, `.map`, `.reduce`, `.paths`, `.nodes`, `.clone`, `.get`, `.set`, `.has`
+- Callbacks get the context as `this` (`this.update`, `this.path`, `this.isLeaf`, …)
+- Options and return values are what you already know from `traverse`
 
-```ts
+```ts twoslash
 import traverse from 'neotraverse/legacy';
 
 traverse({ a: 1, b: 2 }).forEach(function (x) {
@@ -41,30 +42,30 @@ traverse({ a: 1, b: 2 }).forEach(function (x) {
 });
 ```
 
-## What changes (even as a drop-in)
+## What you get without changing your code
 
-You get these wins **without** rewriting callbacks:
+Even if you only swap the import, you still get these:
 
-| Change                         | Why it matters                                                                                                                           |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **No `@types/traverse`**       | Types ship with the package                                                                                                              |
-| **Prototype-pollution safety** | `clone` / `map` / `set` refuse hostile `__proto__` keys ([details](/concepts/security))                                                     |
-| **Faster, leaner walks**       | Same call shape, higher ops/sec and ~2× less heap per op ([benchmarks](/reference/benchmarks))                                                     |
-| **Drop-in lives at `/legacy`** | `import traverse from 'neotraverse/legacy'` (ES2015, CJS + ESM); the classic `this`-bound API stays behaviour-compatible with `traverse` |
+| Change                          | Why you care                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| No `@types/traverse`            | The types come with the package                                                                                    |
+| Some `__proto__` checks         | `clone`, `map` and `set` won't write through `__proto__`. The full 1.0 security work is only in the functions, though ([details](/concepts/security)) |
+| Faster, lighter walks           | Same calls, more ops per second and about 2× less memory per op ([benchmarks](/reference/benchmarks))              |
+| It lives at `/legacy`           | `import traverse from 'neotraverse/legacy'` (ES2015, CJS and ESM), and it behaves like `traverse`                  |
 
-## The functional API (default `neotraverse` export)
+## The functions (the default `neotraverse` import)
 
-This is the biggest _optional_ difference, not required to migrate, but what most new projects should use. It is the recommended entry point.
+This is the biggest change, and you don't have to make it to migrate. But it's what I'd use for anything new.
 
-### Callback shape: `this` → `ctx`
+### `this` becomes `ctx`
 
-|         | `traverse` / `neotraverse/legacy` | `neotraverse` (functional)          |
-| ------- | --------------------------------- | ----------------------------------- |
-| Style   | `function (x) { this.update(…) }` | `(ctx, x) => { ctx.update(…) }`     |
-| Context | `this`                            | First argument `ctx`                |
-| Imports | Default export, chained methods   | **Named** functions, tree-shakeable |
+|          | `traverse` / `neotraverse/legacy`  | `neotraverse` (functions)           |
+| -------- | ---------------------------------- | ----------------------------------- |
+| Style    | `function (x) { this.update(…) }`  | `(ctx, x) => { ctx.update(…) }`     |
+| Context  | `this`                             | The first argument, `ctx`           |
+| Imports  | Default export, then methods on it | Named functions, tree-shakeable     |
 
-```ts
+```ts twoslash
 import { forEach } from 'neotraverse';
 
 forEach({ a: 1, b: 2 }, (ctx, x) => {
@@ -72,41 +73,43 @@ forEach({ a: 1, b: 2 }, (ctx, x) => {
 });
 ```
 
-Every `this.*` field has the same name on `ctx` ([Context reference](/concepts/context)).
+Everything you had on `this` has the same name on `ctx` ([context reference](/concepts/context)).
 
-### Options move to the last argument
+### Options go last
+
+In traverse you gave the options to `traverse()` first, then called a method on what came back. Here there is nothing to set up first. You call the function you need, and the options are always its last argument, after your callback.
 
 ```ts
 // traverse
 traverse(obj, { immutable: true }).map(fn);
 
-// functional
+// neotraverse
 import { map } from 'neotraverse';
 map(obj, fn, { immutable: true });
 ```
 
-### Class API is deprecated
+### The class is going away
 
-`new Traverse(obj)` still works in **1.0** but is removed in **v2**. It lives at `neotraverse/modern` and is trimmed to the legacy method set only. Prefer the named functions from the default `neotraverse` export.
+`new Traverse(obj)` still works in 1.0, but it's removed in v2. It lives at `neotraverse/modern` now, and only has the old set of methods. Use the named functions from `neotraverse` instead.
 
-## Only on the functional API (no `traverse` equivalent)
+## Things `traverse` never had
 
-These are **additive**, your old code keeps working; you opt in when you need them.
+None of this changes your old code. You use it when you need it.
 
-| Area               | Examples                                                                              |
+| What               | Functions                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| **String paths**   | `getPath`, `setPath`, `hasPath`, `parseDotPath`, `parseJsonPointer`                   |
-| **Path search**    | `findPaths`, `filterPaths`, `select` (glob), `count`, `size`                          |
-| **Structural**     | `deleteWhere`, `prune`, `pruneDeep`, `deepEqual`, `toJSON`, `freeze`, `diff`, `patch` |
-| **Walk control**   | `walk`, `breadthFirst`, `mapBfs`, `skipWhere`, `groupBy`, `merge`, `dereference`      |
-| **Typing**         | `getType`, explicit node kinds (object, array, Map, Set, …)                           |
-| **Lazy iteration** | `entries`, `values` generators                                                        |
-| **Async**          | `forEachAsync`, `mapAsync` with `concurrency` and `AbortSignal`                       |
-| **Map / Set**      | `descendIntoMapSet`, traverse collection entries, not just object keys                |
+| String paths       | `getPath`, `setPath`, `hasPath`, `parseDotPath`, `parseJsonPointer`                   |
+| Finding things     | `findPaths`, `filterPaths`, `select` (glob), `count`, `size`                          |
+| Changing structure | `deleteWhere`, `prune`, `pruneDeep`, `deepEqual`, `toJSON`, `freeze`, `diff`, `patch` |
+| Walking            | `walk`, `breadthFirst`, `mapBfs`, `skipWhere`, `groupBy`, `merge`, `dereference`      |
+| Types              | `getType`, which tells objects, arrays, Maps, Sets and more apart                     |
+| Lazy iteration     | `entries` and `values`, which hand you one value at a time                            |
+| Async              | `forEachAsync`, `mapAsync`, with `concurrency` and `AbortSignal`                      |
+| Map and Set        | `descendIntoMapSet`, to walk into their entries and not only object keys              |
 
-Full reference: [API docs](/api/core) · [Example index](/guide/introduction#example-index).
+See the [API docs](/api/core) or [find an example](/guide/introduction#example-index).
 
-## Three ways to adopt
+## Three ways to switch
 
 ::: code-group
 
@@ -120,7 +123,7 @@ npm uninstall traverse @types/traverse
 +import traverse from 'neotraverse/legacy';
 ```
 
-```js [3. Or alias in the bundler: zero source edits]
+```js twoslash [3. Or alias it in your bundler, no code changes]
 // vite.config.js
 export default {
   resolve: { alias: { traverse: 'neotraverse/legacy' } }
@@ -129,25 +132,27 @@ export default {
 
 :::
 
-Then optionally move hot paths to the **functional `neotraverse`** API for tree-shaking and arrow-friendly `ctx` callbacks.
+Later, when you have time, move your busiest code to the `neotraverse` functions. You get tree-shaking and arrow functions with `ctx`.
 
-## Which build should I use?
+## Which import should I use?
 
-| Build                    | Import               | Use when                                                                                               |
-| ------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Default (functional)** | `neotraverse`        | New apps, TypeScript, tree-shaking, extra helpers, fastest `get`/`set`; the recommended entry          |
-| **Deprecated class**     | `neotraverse/modern` | Only for existing `Traverse` class users; deprecated, removed in v2                                    |
-| **Legacy**               | `neotraverse/legacy` | Drop-in replacement; `this`-bound API; older bundlers / CommonJS; still `traverse`-compatible (ES2015) |
+| Import               | What it is                | Use it when                                                                                     |
+| -------------------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `neotraverse`        | The functions             | New code, TypeScript, small bundles, all the extra helpers, fastest `get`/`set`. Start here     |
+| `neotraverse/modern` | The old `Traverse` class  | Only if you already use the class. It's deprecated and goes away in v2                          |
+| `neotraverse/legacy` | Exactly like `traverse`   | Drop-in swap, `this`-style callbacks, older bundlers or CommonJS (ES2015)                       |
+
+There's also [`neotraverse/safe`](/safe/why), for objects that are very deep, very big or not trusted.
 
 ## What you keep from `traverse`
 
-- Deep walks, in-place updates, immutable `map`, `reduce`, path helpers on the instance
-- The same context vocabulary (`update`, `delete`, `remove`, `block`, `skip`, keys, parents, circular handling)
-- Familiar ergonomics on the legacy build, [Legacy / Classic API](/migrating/legacy)
+- Deep walks, changing values in place, `map` that returns a copy, `reduce`, and path helpers
+- The same words for the context (`update`, `delete`, `remove`, `block`, `skip`, keys, parents, circular handling)
+- The exact same feel on the legacy build ([the legacy API](/migrating/legacy))
 
-## Next steps
+## Next
 
-- [**Migrating from traverse**](/migrating/migration): install, diff, class→function table, removal timeline
-- [**Introduction**](/guide/introduction): quick start, bundle range, documentation map
-- [**Security**](/concepts/security): untrusted JSON, `maxDepth`
-- [**Benchmarks**](/reference/benchmarks): interactive charts vs `traverse`
+- [Migrating from traverse](/migrating/migration): install, the diff, the class to function table, when the class goes away
+- [Introduction](/guide/introduction): first walk, bundle sizes, where everything is
+- [Security](/concepts/security): untrusted JSON and `maxDepth`
+- [Benchmarks](/reference/benchmarks): the charts against `traverse`

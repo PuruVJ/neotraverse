@@ -1,53 +1,52 @@
 ---
 title: Types & traversal
 redirect_from: guide/types
+summary: How neotraverse handles each kind of JavaScript value, from plain objects to Maps, Sets, Dates and binary data.
 ---
 
-How neotraverse treats different JavaScript values. Use `t.getType(node)` inside callbacks; use `typeof` when you need finer detail inside the `'primitive'` bucket (`'string'` vs `'number'`, etc.).
+JavaScript has a lot of kinds of values, and neotraverse doesn't treat them all the same. This page says what happens to each one when you walk it or clone it. Inside a callback, `t.getType(node)` tells you which kind you have. For strings, numbers and other primitives it only says `'primitive'`, so use `typeof` when you need to know which one.
 
-## JSON-like trees (the common case)
+## If your data looks like JSON, you're fine
 
-If your data looks like **`JSON.parse` output**, plain objects, arrays, `null`, strings, numbers, booleans, and nested combinations, you are on the supported path:
+Most data looks like what `JSON.parse` gives you: plain objects, arrays, `null`, strings, numbers and booleans, nested any way you like. That all works out of the box:
 
-- **`forEach` / `map` / `reduce`** visit every own enumerable property.
-- **`clone`** deep-copies structure and handles circular references.
-- **`get` / `set` / `has`** and **`getPath`** follow own keys only (no prototype chain).
-- **`includeSymbols: false`** (default) matches JSON (no symbol keys).
+- `forEach`, `map` and `reduce` visit every own enumerable property.
+- `clone` deep-copies it, circular references included.
+- `get`, `set`, `has` and `getPath` only follow the object's own keys, never the prototype chain.
+- `includeSymbols` is `false` by default, same as JSON (no symbol keys).
 
-Typical API/config/document trees need nothing special. Add **`Date`**, **`RegExp`**, **`Map`**, or **`Set`** when your runtime actually uses them; see the table below for walk vs clone differences.
+You only need to think harder when you have `Date`, `RegExp`, `Map` or `Set` in there. The table below shows where walking and cloning differ.
 
-## Full type reference
+## Every type
 
-| Kind                                                           | `getType()`               | `forEach` / `map` walk                                                                         | `clone()`                                                | Notes                                               |
-| -------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `null`                                                         | `'null'`                  | Visited                                                                                        | Copied                                                   |                                                     |
-| `string`, `number`, `boolean`, `bigint`, `symbol`, `undefined` | `'primitive'`             | Visited as values                                                                              | Copied                                                   | Use `typeof` to branch                              |
-| `function`                                                     | `'function'`              | Node value only; not invoked                                                                   | Same reference on properties                             | Stripped by `toJSON()`                              |
-| Plain object, class instance                                   | `'object'`                | Descends into **own enumerable** keys                                                          | Deep clone; keeps prototype                              | Boxed `new String()` etc. are `'object'` **leaves** |
-| `Array`                                                        | `'array'`                 | Descends indices                                                                               | Deep clone                                               |                                                     |
-| `Date`                                                         | `'date'`                  | Leaf (no keys)                                                                                 | Cloned via `getTime()`                                   |                                                     |
-| `RegExp`                                                       | `'regexp'`                | Leaf                                                                                           | Cloned                                                   |                                                     |
-| `Map`                                                          | `'map'`                   | **Leaf** by default; with `{ descendIntoMapSet: true }` visits each **value** at its key       | **Deep-clones entries**                                  | See [Iteration](/api/iteration)               |
-| `Set`                                                          | `'set'`                   | **Leaf** by default; with `{ descendIntoMapSet: true }` visits each element at a numeric index | **Deep-clones values**                                   | Same as `Map`                                       |
-| `WeakMap` / `WeakSet`                                          | `'weakmap'` / `'weakset'` | **Leaf** (not enumerable in walk)                                                              | **`clone` / `copy` return the same reference**           | Cannot query weak refs after GC                     |
-| Typed array (`Uint8Array`, …)                                  | `'typed-array'`           | Descends index keys; `copy` uses `.slice()`                                                    | Leaf in deep clone (buffer copied)                       |                                                     |
-| `ArrayBuffer`                                                  | `'arraybuffer'`           | Leaf                                                                                           | `.slice(0)`                                              |                                                     |
-| `DataView`                                                     | `'dataview'`              | Leaf                                                                                           | Clones viewed byte range                                 |                                                     |
-| `Error`                                                        | `'error'`                 | Leaf                                                                                           | Deep clone; shallow `map` copy is lossy (`message` only) | `deepEqual`: `message` + `name`                     |
-| `Promise`, `URL`, DOM nodes, …                                 | `'object'`                | Own enumerable keys only, if any                                                               | Generic object copy                                      | Host objects may behave oddly                       |
+| Kind                                                           | `getType()`               | Walk (`forEach` / `map`)                                                                       | `clone()`                                                   | Notes                                               |
+| -------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| `null`                                                         | `'null'`                  | Visited                                                                                        | Copied                                                      |                                                     |
+| `string`, `number`, `boolean`, `bigint`, `symbol`, `undefined` | `'primitive'`             | Visited as values                                                                              | Copied                                                      | Use `typeof` to tell them apart                     |
+| `function`                                                     | `'function'`              | Visited as a value, never called                                                               | Same reference                                              | Dropped by `toJSON()`                               |
+| Plain object, class instance                                   | `'object'`                | Goes into **own enumerable** keys                                                              | Deep clone, keeps the prototype                             | Boxed `new String()` and friends are `'object'` **leaves** |
+| `Array`                                                        | `'array'`                 | Goes into each index                                                                           | Deep clone                                                  |                                                     |
+| `Date`                                                         | `'date'`                  | Leaf (no keys)                                                                                 | Cloned with `getTime()`                                     |                                                     |
+| `RegExp`                                                       | `'regexp'`                | Leaf                                                                                           | Cloned                                                      |                                                     |
+| `Map`                                                          | `'map'`                   | **Leaf** by default. With `{ descendIntoMapSet: true }` it visits each **value** at its key    | **Entries are deep-cloned**                                 | See [Iteration](/api/iteration)                     |
+| `Set`                                                          | `'set'`                   | **Leaf** by default. With `{ descendIntoMapSet: true }` it visits each item at a number index  | **Values are deep-cloned**                                  | Same as `Map`                                       |
+| `WeakMap` / `WeakSet`                                          | `'weakmap'` / `'weakset'` | **Leaf** (you can't list what's inside)                                                        | **`clone` / `copy` give back the same reference**           | You can't look inside weak refs                     |
+| Typed array (`Uint8Array`, …)                                  | `'typed-array'`           | Goes into each index. `copy` uses `.slice()`                                                   | Leaf in a deep clone (the buffer is copied)                 |                                                     |
+| `ArrayBuffer`                                                  | `'arraybuffer'`           | Leaf                                                                                           | `.slice(0)`                                                 |                                                     |
+| `DataView`                                                     | `'dataview'`              | Leaf                                                                                           | Copies the bytes it views                                   |                                                     |
+| `Error`                                                        | `'error'`                 | Leaf                                                                                           | Deep clone. The shallow `map` copy only keeps `message`     | `deepEqual` compares `message` and `name`           |
+| `Promise`, `URL`, DOM nodes, …                                 | `'object'`                | Only its own enumerable keys, if it has any                                                    | Copied like a plain object                                  | Host objects can act strange                        |
 
-## Deliberate limits
+## Things it won't do, on purpose
 
-- **No prototype walking**, only own properties (`get`/`has` never follow the chain). Safer on untrusted input.
-- **No non-enumerable / getter-only keys** unless you add your own logic.
-- **`Map` / `Set` vs walk**, by default the walker sees the collection as one node; pass **`descendIntoMapSet: true`** to visit entries. **`clone`** always deep-copies entries regardless.
-- **Boxed primitives** (`new String('x')`), classified as `'object'`, treated as **leaves**; unwrap with `.valueOf()` when needed.
-- **`diff` / `patch`**, acyclic trees only; circular graphs are unsupported.
-- **Cross-realm**, `instanceof` may fail; `copy()` falls back to tag checks for `Date` / `RegExp`.
+- **It never walks the prototype chain.** Only the object's own properties. `get` and `has` never follow the chain either. That's safer on untrusted input.
+- **It skips non-enumerable and getter-only keys.** If you need them, you'll have to handle them yourself.
+- **Maps and Sets are one value in a walk.** By default the walker sees the whole collection as one node. Pass `descendIntoMapSet: true` to go inside. `clone` always copies what's inside, either way.
+- **Boxed primitives are leaves.** `new String('x')` counts as an `'object'` and isn't walked into. Call `.valueOf()` if you need the real value.
+- **`diff` and `patch` don't do circular objects.** Only trees without cycles.
+- **Values from another window or realm** can fail `instanceof`. `copy()` falls back to checking the tag for `Date` and `RegExp`.
 
-## Quick checks in callbacks
-
-### Example
+## Branching on the type in a callback
 
 ```ts
 import * as t from 'neotraverse';
@@ -60,16 +59,16 @@ t.forEach(data, (ctx, x) => {
       }
       break;
     case 'function':
-      // present on the tree, but not called by neotraverse
+      // it's in the tree, but neotraverse never calls it
       break;
     case 'map':
     case 'set':
-      // walk leaf, use t.clone(x), descendIntoMapSet, or iterate x yourself
+      // a leaf in the walk: use t.clone(x), descendIntoMapSet, or loop over x yourself
       break;
     case 'arraybuffer':
     case 'dataview':
     case 'typed-array':
-      // binary data; clone copies bytes
+      // binary data, clone copies the bytes
       break;
     default:
       break;
@@ -77,4 +76,4 @@ t.forEach(data, (ctx, x) => {
 });
 ```
 
-For transforming by kind in a single pass, see [Walk variants → getType](/api/walk#getType).
+Want to change values by type in one pass? See [Walks → getType](/api/walk#getType).

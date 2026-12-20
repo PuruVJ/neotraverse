@@ -1,0 +1,117 @@
+/* ---------- fonts ----------
+   Archivo is the headline face, cut down to its narrow, heavy end (scripts/subset-fonts.mjs).
+   Instrument Sans is the body, IBM Plex Mono the labels and code. */
+@import '@fontsource-variable/instrument-sans/standard.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@font-face {
+	font-family: 'Neo Display';
+	src: url('../fonts/archivo-display.woff2') format('woff2-variations');
+	font-weight: 600 900;
+	font-stretch: 62% 80%;
+	font-display: swap;
+}
+/* Arial sized like the headline face, so the page doesn't jump when it swaps in */
+@font-face {
+	font-family: 'Neo Display Fallback';
+	src: local('Arial Narrow'), local('Arial');
+	size-adjust: 84%;
+	ascent-override: 105%;
+	descent-override: 26%;
+}
+
+/* ---------- paper and ink ----------
+   The site is an old print: ink on paper, and one colour, the gold of the lightning, for the path
+   you are on. ink-2 and ink-3 are the quiet text; both stay above 4.5:1 on paper and paper-2. */
+:root {
+	--paper: #f6f6f4;
+	--paper-2: #ededea;
+	--ink: #151515;
+	--ink-2: #454545;
+	--ink-3: #5f5f5f;
+	--rule: #151515;
+	--hair: rgba(0, 0, 0, 0.12);
+	--gold: #e2a514;
+	--gold-soft: rgba(226, 165, 20, 0.2);
+	/* gold for words on paper: the bright gold is too pale to read */
+	--gold-ink: #865f00;
+	--on-gold: #1f1500;
+	--red-ink: #a03224;
+	--green-ink: #3d6b2a;
+
+	--display: 'Neo Display', 'Neo Display Fallback', 'Arial Narrow', sans-serif;
+	--sans: 'Instrument Sans Variable', 'Instrument Sans', Arial, sans-serif;
+	--mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+	--pad: 28px;
+	--side-w: 268px;
+	--top-h: 57px;
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--paper: #121318;
+		--paper-2: #1a1c23;
+		--ink: #e7e7e4;
+		--ink-2: #c2c2be;
+		--ink-3: #9c9c98;
+		--rule: #3b3f4b;
+		--hair: rgba(255, 255, 255, 0.12);
+		--gold: #f2c94c;
+		--gold-soft: rgba(242, 201, 76, 0.16);
+		--gold-ink: #f2c94c;
+		--on-gold: #1a1406;
+		--red-ink: #f0907e;
+		--green-ink: #9fd08a;
+		color-scheme: dark;
+	}
+}
+:root[data-theme='dark'] {
+	--paper: #121318;
+	--paper-2: #1a1c23;
+	--ink: #e7e7e4;
+	--ink-2: #c2c2be;
+	--ink-3: #9c9c98;
+	--rule: #3b3f4b;
+	--hair: rgba(255, 255, 255, 0.12);
+	--gold: #f2c94c;
+	--gold-soft: rgba(242, 201, 76, 0.16);
+	--gold-ink: #f2c94c;
+	--on-gold: #1a1406;
+	--red-ink: #f0907e;
+	--green-ink: #9fd08a;
+	color-scheme: dark;
+}
+
+/* ogygia's own pieces (search, the phone sheet, tabs) read these */
+:root {
+	--og-bg: var(--paper);
+	--og-bg-subtle: var(--paper);
+	--og-bg-raised: var(--paper-2);
+	--og-bg-inset: var(--paper-2);
+	--og-text: var(--ink);
+	--og-text-dim: var(--ink-2);
+	--og-text-faint: var(--ink-3);
+	--og-line: var(--rule);
+	--og-line-soft: var(--hair);
+	--og-accent: var(--gold);
+	--og-accent-hover: var(--gold);
+	--og-accent-text: var(--gold-ink);
+	--og-accent-soft: var(--gold-soft);
+	--og-accent-line: var(--gold);
+	--og-accent-contrast: var(--on-gold);
+	--og-ring: var(--gold);
+	--og-font: var(--sans);
+	--og-mono: var(--mono);
+	--og-radius: 0px;
+	--og-radius-sm: 0px;
+	--og-radius-lg: 0px;
+	--og-shadow-sm: none;
+	--og-shadow-md: none;
+	--og-shadow-lg: 0 18px 50px -20px rgba(0, 0, 0, 0.35);
+	--og-side-w: var(--side-w);
+	--og-cheader-h: var(--top-h);
+	--og-toc-w: 248px;
+}

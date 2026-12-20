@@ -1,17 +1,10 @@
 ---
 title: Async traversal
 redirect_from: guide/api/async
+summary: forEachAsync and mapAsync let you await inside the callback, run siblings in parallel, and cancel halfway.
 ---
 
-Import as `import * as t from 'neotraverse'`.
-
-## forEachAsync · mapAsync {#forEachAsync}
-
-The callback may be `async` and is awaited at each node. Pass `signal` in [options](/concepts/options) to cancel via [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController).
-
-`t.mapAsync` always runs immutably (like `t.map`).
-
-### Example: async transform
+Sometimes each value needs an `await`, like translating every string or fetching something for each key. `forEachAsync` and `mapAsync` let your callback be `async`, and they wait for it at every value.
 
 ```ts
 import * as t from 'neotraverse';
@@ -23,7 +16,13 @@ const translated = await t.mapAsync(doc, async (ctx, x) => {
 });
 ```
 
-### Example: abort
+## forEachAsync · mapAsync {#forEachAsync}
+
+`t.forEachAsync` changes the object in place, like `forEach`. `t.mapAsync` always gives you a copy, like `t.map`.
+
+### Cancelling halfway
+
+Pass a `signal` in the [options](/concepts/options) and you can stop the walk with an [`AbortController`](https://developer.mozilla.org/docs/Web/API/AbortController).
 
 ```ts
 import * as t from 'neotraverse';
@@ -39,11 +38,9 @@ const walking = t.forEachAsync(
 controller.abort(); // → `walking` rejects with the abort reason
 ```
 
-## Concurrency
+## Running siblings in parallel {#concurrency}
 
-`forEachAsync` / `mapAsync` accept `{ concurrency: n }` (default `1`) to run up to **n** sibling callbacks in parallel. Each branch gets an isolated path/parent snapshot, intended for I/O-bound work; pair with `signal` to abort.
-
-### Example
+By default it does one callback at a time. Pass `{ concurrency: n }` to run up to **n** sibling callbacks at once. Each branch gets its own copy of the path and parent, so they don't step on each other. This is meant for waiting on I/O, like network calls. You can still pass `signal` to cancel.
 
 ```ts
 import * as t from 'neotraverse';

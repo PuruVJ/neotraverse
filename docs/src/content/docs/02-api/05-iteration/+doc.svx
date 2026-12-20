@@ -1,23 +1,12 @@
 ---
 title: Lazy iteration
 redirect_from: guide/api/iteration
+summary: Get values one at a time with a for loop, and break out whenever you like. Plus how Maps and Sets are walked.
 ---
 
-Pull nodes without materializing `t.paths` / `t.nodes`. Circular references are visited once and not descended into.
+`t.paths` and `t.nodes` build a full array before you see anything. `values` and `entries` hand you one value at a time, so you can `break` out of the loop as soon as you have what you need. Circular references are visited once and not gone into again.
 
-Import as `import * as t from 'neotraverse'`.
-
-## values {#values}
-
-`for (const node of t.values(tree))` and `[...t.values(tree)]` yield every node depth-first (like `t.nodes()`, but lazy).
-
-## entries {#entries}
-
-`t.entries(obj, options?)` yields `[path, node]` pairs.
-
-### Example
-
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const tree = { a: 1, b: { c: 2 } };
@@ -31,24 +20,29 @@ for (const [path, node] of t.entries(tree)) {
 }
 ```
 
+## values {#values}
+
+`t.values(tree)` gives you every value, depth-first. It's `t.nodes()`, but lazy. Use it in a `for…of` loop, or spread it with `[...t.values(tree)]` if you do want them all.
+
+## entries {#entries}
+
+`t.entries(obj, options?)` gives you `[path, node]` pairs, one at a time.
+
 ## Map and Set
 
-By default, `t.forEach`, `t.map`, `t.paths`, `t.nodes`, and lazy iteration treat `Map`/`Set` as **leaf nodes**. Only `t.clone` (and the shallow `t.map` copy) descend into their entries.
+Walks don't go inside Maps and Sets on their own. Their keys can be anything, and then what would the path be? So by default `t.forEach`, `t.map`, `t.paths`, `t.nodes` and the lazy iterators treat a `Map` or `Set` as one leaf value. Only `t.clone` (and the shallow copy `t.map` makes) copies what's inside.
 
-Pass **`descendIntoMapSet: true`** ([Options](/concepts/options)) to visit Map values at their keys and Set elements at numeric indices during walks.
+If you do want to go in, pass `descendIntoMapSet: true` ([Options](/concepts/options)) to a walk. Map values are visited at their keys, and Set items at number positions. `values` and `entries` don't take this option, they always treat Maps and Sets as leaves.
 
-### Example: descend into Map entries
+### Walking into a Map
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const m = new Map([['k', { v: 1 }]]);
-const paths: PropertyKey[][] = [];
 
-for (const [path] of t.entries(m, { descendIntoMapSet: true })) {
-  paths.push(path);
-}
-// includes paths into nested object values
+t.paths(m, { descendIntoMapSet: true });
+// → [ [], ['k'], ['k', 'v'] ]
 ```
 
-See [Types & traversal](/concepts/types) for walk vs clone behaviour.
+See [Types](/concepts/types) for how walking and cloning differ.

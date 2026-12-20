@@ -1,16 +1,10 @@
 ---
 title: Security & untrusted input
 redirect_from: guide/security
+summary: neotraverse is safe to run on data you don't trust. Here's what it protects you from, and the one thing you have to do yourself.
 ---
 
-`neotraverse` is designed to be safe to run on **untrusted data**.
-
-- **No prototype pollution.** `set(path, value)` refuses to navigate or write through `__proto__`, `constructor`, or `prototype`, so an attacker-controlled path can't reach `Object.prototype`.
-- **No prototype injection.** `clone()`, `map()`, and `forEach()` assign keys without ever triggering the `__proto__` setter. An object parsed from hostile JSON such as `{"__proto__":{"isAdmin":true}}` is cloned with its real prototype intact, `result.isAdmin` is `undefined`, and the injected value is preserved as an inert own data property.
-- **Prototype preservation still works.** Legitimate class instances keep their prototype (`instanceof` is unaffected) after `clone()`/`map()`.
-- **No prototype-chain disclosure.** `get()` and `has()` only ever follow **own** properties.
-
-### Example
+You can run `neotraverse` on data you don't trust, like a request body or a JSON file someone uploaded. It won't let that data change how objects behave in the rest of your app.
 
 ```ts
 import * as t from 'neotraverse';
@@ -23,13 +17,31 @@ Object.getPrototypeOf(safe); // Object.prototype
 ({}).isAdmin; // undefined, global prototype untouched
 ```
 
-Read the story of the audit that produced these guarantees in the [**1.0 release post**](https://puruvj.dev/blog/neotraverse-1-0).
+## What's prototype pollution?
 
-## DoS guard: `maxDepth`
+Libraries that walk and copy objects are a favourite target for it. Somebody sends you an object with a key called `__proto__`. Your code copies it without looking. And now they've changed the prototype that your objects share, which can be enough to make themselves an admin.
 
-Traversal is recursive, so a deeply-nested hostile object can overflow the stack. Pass `maxDepth` to bound it; a catchable `RangeError` is thrown before the native overflow. Unlimited when omitted (default behaviour is unchanged). See [Options](/concepts/options).
+When I audited neotraverse for 1.0, the obvious attack didn't work. Two others did:
 
-### Example
+- **Plain JSON.** `JSON.parse('{"__proto__": {"isAdmin": true}}')` gives you an object with a real key called `__proto__`. The old `clone` and `map` copied it like any other key, and that put the attacker's data on the clone's prototype.
+- **Keys that aren't strings.** Every check asked whether the key was exactly `'__proto__'`. But `new String('__proto__')` isn't equal to that string, so it got past every check, and then JavaScript turned it into the string anyway when writing it.
+
+Now every key is turned into a plain string once, before it's checked. What gets checked is what gets written. The whole story is in the [1.0 release post](https://puruvj.dev/blog/neotraverse-1-0).
+
+## What you're protected from
+
+- **No prototype pollution.** `set` won't go into or write through `__proto__`, `constructor` or `prototype`. So a path an attacker controls can't reach `Object.prototype`.
+- **No prototype injection.** `clone()`, `map()` and `forEach()` never trigger the `__proto__` setter when they write a key. If you clone hostile JSON like `{"__proto__":{"isAdmin":true}}`, the clone keeps its real prototype, `result.isAdmin` is `undefined`, and the `__proto__` key stays there as plain data that does nothing.
+- **Your classes still work.** A real class instance keeps its prototype after `clone()` or `map()`, so `instanceof` still works.
+- **No peeking up the prototype chain.** `get()` and `has()` only ever follow the object's **own** properties.
+
+The full list, and the rules you should follow with untrusted data, are in [`SECURITY.md`](https://github.com/PuruVJ/neotraverse/blob/main/SECURITY.md).
+
+## What if the object is really deep? {#dos-guard-maxdepth}
+
+This one is on you. The walk uses recursion, so a hostile object nested deep enough can blow the call stack and crash your app. It's unlimited by default.
+
+Pass `maxDepth` and you'll get a `RangeError` you can catch, before the stack runs out. Your app stays up. See [Options](/concepts/options).
 
 ```ts
 import * as t from 'neotraverse';
@@ -40,3 +52,5 @@ try {
   // RangeError: neotraverse: maximum traversal depth (1000) exceeded
 }
 ```
+
+`maxDepth` keeps you safe by giving up. If you actually need to get to the bottom of a very deep object, use [`neotraverse/safe`](/safe/why). It doesn't use recursion, so it doesn't run out of stack.

@@ -1,6 +1,7 @@
 ---
 title: Benchmarks
 redirect_from: benchmarks
+summary: How fast neotraverse is and how much memory it uses, next to the original traverse. Real numbers, from the repo.
 ---
 
 <script>
@@ -20,84 +21,84 @@ redirect_from: benchmarks
   const fullScan = safeMem.rows.find((r) => r.pattern.startsWith('Genuinely'));
 </script>
 
-How <strong>neotraverse</strong> compares to the original <a href="https://www.npmjs.com/package/traverse"><code>traverse</code></a>, across the full operation × shape matrix. Toggle between **throughput** (higher is better) and **memory** (lower is better).
+How fast is <strong>neotraverse</strong> next to the original <a href="https://www.npmjs.com/package/traverse"><code>traverse</code></a>, and how much memory does it use? These charts cover every operation on every shape of data. Switch between **throughput** (higher is better) and **memory** (lower is better).
 
 <blockquote>
 
-**Geometric mean speedup vs `traverse`:** **functional `neotraverse` ≈ {speedModern}×**, **`neotraverse/legacy` ≈ {speedLegacy}×**.
+**Average speedup over `traverse`** (geometric mean): **`neotraverse` functions ≈ {speedModern}×**, **`neotraverse/legacy` ≈ {speedLegacy}×**.
 
-**Geometric mean allocation reduction on core walks** (`forEach`, `map`, `clone`, `reduce`, `paths`, `nodes`): **functional `neotraverse` ≈ {memModern}× less**, **`neotraverse/legacy` ≈ {memLegacy}× less** (traverse B/op ÷ neotraverse B/op).
+**Average memory saved on core walks** (`forEach`, `map`, `clone`, `reduce`, `paths`, `nodes`): **`neotraverse` functions ≈ {memModern}× less**, **`neotraverse/legacy` ≈ {memLegacy}× less** (traverse bytes per op ÷ neotraverse bytes per op).
 
 </blockquote>
 
-These numbers come from [`packages/neotraverse/bench/run.ts`](https://github.com/PuruVJ/neotraverse/blob/main/packages/neotraverse/bench/run.ts) (powered by [tinybench](https://github.com/tinylibs/tinybench)) and are imported directly from the committed `bench/results.json`. Reproduce locally with `pnpm bench`.
+These numbers come from [`packages/neotraverse/bench/run.ts`](https://github.com/PuruVJ/neotraverse/blob/main/packages/neotraverse/bench/run.ts), which uses [tinybench](https://github.com/tinylibs/tinybench). This page reads them straight from the committed `bench/results.json`. Run `pnpm bench` to get your own.
 
-<small>Generated {date} · Node {results.runtime.node} · neotraverse {results.versions.neotraverse} vs traverse {results.versions.traverse}</small>
+<small>Run on {date} · Node {results.runtime.node} · neotraverse {results.versions.neotraverse} vs traverse {results.versions.traverse}</small>
 
-These are **runtime** benchmarks.
+These measure speed at runtime, not bundle size. Bundle size is next.
 
-## Bundle size (tree-shaken, brotli)
+## How big is it? {#bundle-size-tree-shaken-brotli}
 
-The default `neotraverse` export is **utility-first** (`sideEffects: false`): your bundler drops unused exports.
+The default `neotraverse` import is a set of plain functions (`sideEffects: false`), so your bundler drops the ones you don't use.
 
-| Scenario                                        | Brotli (approx.)                     |
+| What you import                                 | Brotli (about)                       |
 | ----------------------------------------------- | ------------------------------------ |
-| One walk terminal (`forEach`, `map`, `find`, …) | **~{brotli.walkTerminalMin} KB** |
+| One walk (`forEach`, `map`, `find`, …)          | **~{brotli.walkTerminalMin} KB** |
 | Path helpers only (`get` / `has` / `set`)       | **~{brotli.pathOnlyMin} KB**     |
-| All functions except deprecated `Traverse`      | **~{brotli.allFunctionsMax} KB** |
+| Every function except the deprecated `Traverse` | **~{brotli.allFunctionsMax} KB** |
 
-**Range: {bundleSizes.summary.rangeLabel}**, floor ≈ single traversal, ceiling ≈ full toolkit.
+**Range: {bundleSizes.summary.rangeLabel}**. The low end is one walk, the high end is everything.
 
-Source: [`bench/bundle-sizes.json`](https://github.com/PuruVJ/neotraverse/blob/main/packages/neotraverse/bench/bundle-sizes.json) (`pnpm bundle-size` in `packages/neotraverse`). For a third-party **`traverse` vs neotraverse** comparison, see <a href={compareUrl} target="_blank" rel="noreferrer">bundle-roast ↗</a>.
+Source: [`bench/bundle-sizes.json`](https://github.com/PuruVJ/neotraverse/blob/main/packages/neotraverse/bench/bundle-sizes.json) (run `pnpm bundle-size` in `packages/neotraverse`). If you want someone else's measurement of **`traverse` vs neotraverse**, see <a href={compareUrl} target="_blank" rel="noreferrer">bundle-roast ↗</a>.
 
 <BenchChart />
 
 ## Notes
 
-- **Traversal operations** (`forEach`, `map`, `clone`, `reduce`, `paths`, `nodes`) on the **functional** default `neotraverse` export average **~5.6×** vs `traverse` and peak at **~10×** (`clone · small`), with **~5.7× less heap per op** on average (up to **~11×** on `forEach · wide`). The **`neotraverse/legacy`** drop-in averages **~3×** speed and **~2×** less allocation across core walks.
-- **`clone` peaks at ~10×** on the functional API (`clone · small`). The legacy build and the functional API share the same `clone()` / `copy()` source, but the functional bundle inlines a leaner walk, so it often wins by a wide margin on smaller shapes while wide flat objects stay closer (~3×).
-- The **`get` / `has` / `set`** path helpers are micro-ops (20M+ ops/s); the functional `neotraverse` API and the `neotraverse/legacy` drop-in are both within noise of `traverse`. The legacy class stores its state in plain instance fields (not `#private`, which would downlevel to WeakMaps at ES2015), so it stays native-fast here too.
-- **Memory** figures are an approximate bytes-allocated-per-op signal (median of GC-bracketed samples). JS memory measurement is noisy, treat them as ballpark, like the throughput margins of error (`rme`) in the JSON.
+- **Walks** (`forEach`, `map`, `clone`, `reduce`, `paths`, `nodes`) with the `neotraverse` functions are about **5.6×** faster than `traverse` on average, and up to **~10×** (`clone · small`). They use about **5.7× less memory per op** on average, up to **~11×** (`forEach · wide`). The **`neotraverse/legacy`** drop-in is about **3×** faster with about **2×** less memory.
+- **`clone` is the biggest win, up to ~10×** with the functions (`clone · small`). Legacy and the functions share the same `clone()` / `copy()` code, but the functions use a leaner walk. So they often win by a lot on smaller shapes, while wide flat objects stay closer (~3×).
+- **`get` / `has` / `set`** are tiny operations (20M+ ops/s). Both the functions and `neotraverse/legacy` are within noise of `traverse` here. The legacy class keeps its state in plain fields, not `#private` (which turns into WeakMaps at ES2015), so it stays fast here too.
+- **Memory** numbers are a rough bytes-per-op signal (the median of samples taken between garbage collections). Measuring memory in JS is noisy, so treat them as ballpark, the same as the throughput margins of error (`rme`) in the JSON.
 
-## `neotraverse/safe` — the safety trade-off
+## `neotraverse/safe` {#neotraverse-safe-the-safety-trade-off}
 
-[`neotraverse/safe`](/safe/why) is a separate, opt-in core built on an **iterative** engine. It is **not** a faster successor — it trades a little throughput for **stack-safety** and **bounded memory on partial consumption**. The point of these numbers is _when to reach for it_, not "/safe is faster".
+[`neotraverse/safe`](/safe/why) is a separate version you opt into. It doesn't use recursion. It's **not** faster. It gives up a little speed so it never runs out of stack, and so it uses less memory when you stop early. These numbers are here to tell you _when to use it_, not to say it's faster.
 
-### Throughput
+### Speed
 
-On a full eager scan, `/safe`'s lazy iterator runs at roughly **0.8×** the default `neotraverse` (which is itself ~5× faster than `traverse`) — so `/safe` is still ~4× faster than the original `traverse`. `clone` is at parity; in-place `set` is slightly ahead. Reproduce with `pnpm bench:safe` (written to `bench/results-safe.json`).
+When you walk everything, `/safe` runs at about **0.8×** the speed of the default `neotraverse`. The default is about 5× faster than `traverse`, so `/safe` is still about 4× faster than `traverse`. `clone` is about the same, and in-place `set` is a bit ahead. Run `pnpm bench:safe` to check (it writes `bench/results-safe.json`).
 
-### Memory & stack-safety (the reasons it exists)
+### Memory and deep objects (the reasons it exists)
 
 <small>Reproduce with <code>pnpm bench:safe-memory</code> · {safeMem.treeSize.toLocaleString()}-node tree · Node {safeMem.runtime.node}</small>
 
-| Scenario                                 | default `neotraverse`                                                        | `neotraverse/safe`                                                           | Verdict                                                                 |
+| What you're doing                        | default `neotraverse`                                                        | `neotraverse/safe`                                                           | Who wins                                                                |
 | ---------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Deep input** (linked tree, levels)     | overflows past **~{safeMem.stackSafety.v1MaxDepth.toLocaleString()}** 💥 | **{safeMem.stackSafety.safeDepthTested.toLocaleString()}+**, no overflow | **/safe only**                                                          |
-| **First 5 of a filtered scan** (peak MB) | {earlyExit.v1Mb} MB                                                      | **{earlyExit.safeMb} MB**                                                | **/safe {earlyExit.ratio}× less**                                   |
-| **Materialize the whole tree** (peak MB) | **{fullScan.v1Mb} MB**                                                   | {fullScan.safeMb} MB                                                     | default wins ({(fullScan.safeMb / fullScan.v1Mb).toFixed(1)}× more) |
+| **Very deep input** (linked tree, levels) | overflows past **~{safeMem.stackSafety.v1MaxDepth.toLocaleString()}** 💥 | **{safeMem.stackSafety.safeDepthTested.toLocaleString()}+**, no overflow | **only /safe can**                                                      |
+| **First 5 of a filtered scan** (peak MB) | {earlyExit.v1Mb} MB                                                      | **{earlyExit.safeMb} MB**                                                | **/safe, {earlyExit.ratio}× less**                                  |
+| **Keep the whole tree** (peak MB)        | **{fullScan.v1Mb} MB**                                                   | {fullScan.safeMb} MB                                                     | default ({(fullScan.safeMb / fullScan.v1Mb).toFixed(1)}× less) |
 
-**Read this honestly:**
+What this means:
 
-- **Stack safety is categorical.** The default walk is recursive and overflows on deep input; `/safe` is iterative and doesn't. For untrusted JSON or naturally deep data (ASTs, file trees), this is a correctness/security difference, not a speed one.
-- **Early-exit / streaming uses far less memory** — because `/safe`'s lazy chains never materialize the intermediate collection that the default's array-returning `filter`/`paths`/`nodes` must build first. This win is _algorithmic_, so it's stable.
-- **Full materialization is not a memory win.** `/safe` allocates one `Visit` per node, so keeping the whole tree costs _more_. Its memory advantage is specifically about **not** materializing what you don't consume.
+- **Deep input is a yes or no.** The default walk uses recursion and overflows on very deep input. `/safe` doesn't. For untrusted JSON, or data that's deep by nature (syntax trees, file trees), that's the difference between working and crashing, not a speed thing.
+- **Stopping early uses a lot less memory.** `/safe` hands you one value at a time, so it never builds the full list that the default `filter`, `paths` and `nodes` have to build first. That comes from how it works, not from tuning, so it holds steady.
+- **Keeping everything isn't a memory win.** `/safe` makes one `Visit` per value, so keeping the whole tree costs _more_. It only saves memory when you **don't** keep what you don't need.
 
-See [Why `/safe`](/safe/why) for the full story.
+The full story is on [Why `/safe`](/safe/why).
 
 ## Counting work (for PRs)
 
-The numbers above are timings: they answer "how fast is it, and how does it compare with `traverse`". They also move by a few percent from run to run, so they cannot tell you whether a PR made a walk 2% slower.
+The numbers above are timings. They tell you how fast it is and how it compares with `traverse`. But they move by a few percent from run to run, so they can't tell you whether a PR made a walk 2% slower.
 
-For that, the repository also counts the work each function does with [Heisenbench](https://www.npmjs.com/package/heisenbench). It runs the TypeScript source in `src/` with every function rewritten to count its own operations (property reads, compares, calls, allocations). The count is exact and the same on every run, so one run of a PR and one run of its base are enough, and a change is reported on the line that caused it.
+For that, the repo also counts the work each function does with [Heisenbench](https://www.npmjs.com/package/heisenbench). It runs the TypeScript source in `src/` with every function rewritten to count its own operations (property reads, compares, calls, allocations). The count is exact and the same on every run. So one run of a PR and one run of its base are enough, and a change is reported on the line that caused it.
 
 ```sh
 pnpm bench:count    # needs Node 26.4 or newer; writes packages/neotraverse/bench/heisenbench.json
 ```
 
-- The cases are in `packages/neotraverse/bench/*.bench.ts`: the operations and datasets of `run.ts` and `run-safe.ts` (default API, `neotraverse/legacy` and `neotraverse/safe`), plus `find`, `filter`, `breadthFirst`, `patch`, `transformAsync` and the string path parsers.
-- Every PR gets a comment from [`.github/workflows/heisenbench.yml`](https://github.com/PuruVJ/neotraverse/blob/main/.github/workflows/heisenbench.yml) with each function whose count changed and the lines where it changed. When no function changed, it shows the PR's own counts instead: the heaviest cases, the function and line that do the most work in each, and the growth class. When the base has no bench files or another Heisenbench version, the base's code is counted with the PR's Heisenbench (`--source-from`).
+- The cases are in `packages/neotraverse/bench/*.bench.ts`. They're the operations and datasets of `run.ts` and `run-safe.ts` (the default API, `neotraverse/legacy` and `neotraverse/safe`), plus `find`, `filter`, `breadthFirst`, `patch`, `transformAsync` and the string path parsers.
+- Every PR gets a comment from [`.github/workflows/heisenbench.yml`](https://github.com/PuruVJ/neotraverse/blob/main/.github/workflows/heisenbench.yml) listing each function whose count changed, and the lines where it changed. When nothing changed, it shows the PR's own counts: the heaviest cases, the function and line doing the most work in each, and how it grows. When the base has no bench files or a different Heisenbench version, the base's code is counted with the PR's Heisenbench (`--source-from`).
 - To compare two commits by hand, count each one, then run `pnpm exec heisenbench diff base.json pr.json --repo ../..` in `packages/neotraverse`.
-- `pnpm --filter neotraverse bench:growth` counts each case at 1×, 4×, 16× and 50× its input and names the curve. The datasets that have a `grow` in `bench/data.ts` grow by keys, depth or items (50× stays under the depth where the recursive default walk overflows). It shows, for example, that the default walks are quadratic in depth on the `deep` chain (each node is compared with every ancestor to find cycles), while `neotraverse/safe` stays linear.
+- `pnpm --filter neotraverse bench:growth` counts each case at 1×, 4×, 16× and 50× its input and names the curve. The datasets with a `grow` in `bench/data.ts` grow by keys, depth or items (50× stays under the depth where the default walk overflows). For example, it shows the default walks are quadratic in depth on the `deep` chain (each value is compared with every ancestor to find cycles), while `neotraverse/safe` stays linear.
 
-Counts are not time: the engine can make some operations nearly free. Use `pnpm bench` for speed and for the comparison with `traverse`, and the counts to see what a change does to the work.
+Counts aren't time. The engine can make some operations almost free. Use `pnpm bench` for speed and for the comparison with `traverse`, and the counts to see what a change does to the work.

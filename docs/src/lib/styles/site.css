@@ -1,0 +1,1027 @@
+/* ---------- the page ----------
+   Paper blocks split by 1px ink rules, edge to edge. The paper itself is faintly "laid": fine level
+   lines, like the plate of an engraving before it is inked. */
+html {
+	background: var(--paper);
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	background-color: var(--paper);
+	/* ogygia's search box and phone sheet are put straight into <body>, outside the shell, so the
+	   body carries the type too */
+	color: var(--ink);
+	font: 16px/1.6 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background: repeating-linear-gradient(to bottom, var(--hair) 0 1px, transparent 1px 4px);
+	opacity: 0.18;
+}
+::selection {
+	background: var(--gold);
+	color: var(--on-gold);
+}
+:focus-visible {
+	outline: 2px solid var(--gold);
+	outline-offset: 2px;
+}
+a {
+	color: inherit;
+}
+
+/* the small typewriter label at the top of a block */
+.label {
+	font: 400 12px/1.4 var(--mono);
+	letter-spacing: 0.02em;
+	color: var(--ink-3);
+	margin: 0;
+}
+
+/* a hatch fleck: a few engraved lines, faded at the edges, in a block's corner */
+.fleck {
+	position: relative;
+	isolation: isolate;
+}
+.fleck::after {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+	inset: 0;
+	background: repeating-linear-gradient(-32deg, var(--ink) 0 1px, transparent 1px 5px);
+	opacity: 0.16;
+	-webkit-mask: radial-gradient(closest-side, #000, transparent) var(--fleck-at, 100% 0) / var(--fleck-size, 140px 60px) no-repeat;
+	mask: radial-gradient(closest-side, #000, transparent) var(--fleck-at, 100% 0) / var(--fleck-size, 140px 60px) no-repeat;
+}
+
+.og-shell {
+	position: relative;
+	z-index: 1;
+	background: transparent;
+	color: var(--ink);
+	font-family: var(--sans);
+}
+
+/* the search box: a plain ruled box, like a field on a form */
+.og-search-trigger {
+	width: min(460px, 100%);
+	height: 35px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0 10px 0 12px;
+	border: 1px solid var(--rule);
+	border-radius: 0;
+	background: var(--paper);
+	color: var(--ink-3);
+	font: 400 12.5px var(--mono);
+	text-decoration: none;
+	box-shadow: none;
+}
+.og-search-trigger:hover {
+	border-color: var(--ink);
+	color: var(--ink);
+	background: var(--paper);
+}
+.og-search-trigger-label {
+	font: inherit;
+}
+.og-search-kbd {
+	margin-left: auto;
+	font: 10.5px var(--mono);
+	border: 1px solid var(--hair);
+	border-radius: 0;
+	padding: 1px 5px;
+	background: none;
+	color: var(--ink-3);
+}
+
+/* ---------- the frame: sidebar | page ---------- */
+.og-shell .og-cframe {
+	grid-template-columns: var(--side-w) minmax(0, 1fr);
+}
+.og-shell .og-cside {
+	top: var(--top-h);
+	height: calc(100vh - var(--top-h));
+	padding: 26px 0 40px;
+	border-right: 1px solid var(--rule);
+	background: var(--paper);
+}
+.og-sidebar .og-nav-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.og-sidebar > .og-nav-list > .og-nav-group + .og-nav-group,
+.og-sidebar > .og-nav-list > li:not(.og-nav-group) {
+	margin-top: 26px;
+}
+.og-sidebar .og-nav-label {
+	display: block;
+	padding: 0 24px 8px;
+	font: 400 12px/1.4 var(--mono);
+	letter-spacing: 0.02em;
+	color: var(--ink-3);
+	text-transform: lowercase;
+}
+.og-sidebar .og-nav-link {
+	position: relative;
+	display: block;
+	padding: 4px 24px;
+	font: 400 15.5px/1.45 var(--sans);
+	color: var(--ink-2);
+	text-decoration: none;
+	border-radius: 0;
+	background: none;
+}
+.og-sidebar .og-nav-link:hover {
+	color: var(--ink);
+	background: none;
+}
+.og-sidebar .og-nav-group .og-nav-list .og-nav-link {
+	padding-left: 38px;
+}
+/* the path you're on: a thin gold line down the section you're in, thick where you are, like the
+   gold fork of the bolt on the home page */
+.og-sidebar .og-nav-group:has(.og-active) > .og-nav-list {
+	position: relative;
+}
+.og-sidebar .og-nav-group:has(.og-active) > .og-nav-list::before {
+	content: '';
+	position: absolute;
+	left: 24px;
+	top: 4px;
+	bottom: 4px;
+	width: 1px;
+	background: var(--gold);
+}
+.og-sidebar .og-nav-group:has(.og-active) > .og-nav-label {
+	color: var(--gold-ink);
+}
+.og-sidebar .og-nav-link.og-active {
+	color: var(--ink);
+	font-weight: 600;
+	background: none;
+}
+/* the marker on the open page: ogygia's chip, slid between rows on page change, drawn as a gold bar */
+.og-sidebar .og-nav-chip {
+	background: none;
+	box-shadow: none;
+	border-radius: 0;
+}
+.og-sidebar .og-nav-chip::before {
+	left: 22px;
+	top: 7px;
+	bottom: 7px;
+	height: auto;
+	width: 5px;
+	border-radius: 0;
+	background: var(--gold);
+	transform: none;
+}
+.og-sidebar .og-nav-external {
+	font: 400 12.5px var(--mono);
+	color: var(--ink-3);
+}
+
+.og-shell .og-cmain {
+	padding: 0;
+}
+.og-shell .og-cmain > .og-doc {
+	max-width: none;
+	margin: 0;
+}
+
+/* ---------- a docs page: the article | on this page ---------- */
+.og-doc {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--og-toc-w);
+	gap: 0;
+	min-height: calc(100vh - var(--top-h));
+}
+.og-article {
+	min-width: 0;
+	padding: 34px 56px 0;
+	max-width: none;
+}
+.og-aside {
+	border-left: 1px solid var(--rule);
+	padding: 34px 24px;
+}
+.og-toc {
+	position: sticky;
+	top: calc(var(--top-h) + 34px);
+}
+.og-toc-label {
+	font: 400 12px/1.4 var(--mono);
+	letter-spacing: 0.02em;
+	color: var(--ink-3);
+	text-transform: lowercase;
+	margin: 0 0 12px;
+}
+.og-toc-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.og-toc-item {
+	margin: 0;
+}
+.og-toc-link {
+	display: block;
+	padding: 3px 0;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--ink-2);
+	text-decoration: none;
+	border: 0;
+}
+.og-toc-d3 .og-toc-link {
+	padding-left: 14px;
+	font-size: 13.5px;
+}
+.og-toc-link:hover {
+	color: var(--ink);
+}
+.og-toc-link.og-active {
+	color: var(--ink);
+	font-weight: 600;
+}
+/* ogygia's moving marker is the one line beside the open section */
+.og-toc-list::before {
+	width: 3px;
+	left: 0;
+	border-radius: 0;
+	background: var(--gold);
+}
+.og-toc-title {
+	display: none;
+}
+
+/* the title block */
+.og-crumbs {
+	display: none;
+}
+.og-eyebrow {
+	font: 400 12px/1.4 var(--mono);
+	letter-spacing: 0.02em;
+	color: var(--ink-3);
+	text-transform: lowercase;
+	margin: 0 0 18px;
+}
+.og-title {
+	font: 800 clamp(52px, 6.4vw, 96px) / 0.9 var(--display);
+	font-stretch: 64%;
+	letter-spacing: -0.035em;
+	margin: 0;
+	color: var(--ink);
+	text-wrap: balance;
+}
+.og-summary {
+	font-size: 20px;
+	line-height: 1.5;
+	color: var(--ink-2);
+	margin: 18px 0 0;
+	max-width: 40em;
+	text-wrap: pretty;
+}
+/* the rule under the title runs edge to edge across the article's block */
+.og-article > .og-body {
+	margin: 34px -56px 0;
+	padding: 34px 56px 8px;
+	border-top: 1px solid var(--rule);
+}
+
+/* ---------- the words ---------- */
+.og-body {
+	max-width: none;
+	font-size: 17px;
+	line-height: 1.7;
+	color: var(--ink);
+}
+.og-body > * {
+	max-width: 44rem;
+}
+.og-body > :is(div, table, .og-admonition, .og-tabs, ogygia-region) {
+	max-width: 52rem;
+}
+.og-body p {
+	margin: 0 0 1.1em;
+}
+.og-body :is(h2, h3, h4) {
+	position: relative;
+	scroll-margin-top: calc(var(--top-h) + 24px);
+	color: var(--ink);
+	border: 0;
+	padding: 0;
+	text-wrap: balance;
+}
+.og-body h2 {
+	font: 800 clamp(32px, 3.2vw, 44px) / 1 var(--display);
+	font-stretch: 68%;
+	letter-spacing: -0.02em;
+	margin: 2.2em 0 0.6em;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--hair);
+}
+.og-body h3 {
+	font: 700 24px/1.15 var(--display);
+	font-stretch: 74%;
+	letter-spacing: -0.01em;
+	margin: 1.8em 0 0.5em;
+}
+.og-body h4 {
+	font: 600 17px/1.3 var(--sans);
+	margin: 1.5em 0 0.4em;
+}
+.og-body > :first-child {
+	margin-top: 0;
+}
+.og-heading-anchor {
+	color: var(--ink-3);
+	text-decoration: none;
+	margin-left: 0.3em;
+	opacity: 0;
+}
+.og-heading:hover .og-heading-anchor {
+	opacity: 1;
+}
+.og-body a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--gold);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+.og-body a:hover {
+	background: var(--gold-soft);
+}
+.og-body strong {
+	font-weight: 650;
+}
+.og-body :is(ul, ol) {
+	padding-left: 1.3em;
+	margin: 0 0 1.2em;
+}
+.og-body li {
+	margin: 0.3em 0;
+}
+.og-body li::marker {
+	color: var(--ink-3);
+}
+.og-body blockquote {
+	margin: 1.4em 0;
+	padding: 4px 0 4px 20px;
+	border-left: 3px solid var(--gold);
+	color: var(--ink-2);
+}
+/* a break in the page: a short engraved band instead of a line */
+.og-body hr {
+	border: 0;
+	height: 9px;
+	margin: 2.6em 0;
+	max-width: 160px;
+	background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 4px);
+	opacity: 0.4;
+}
+.og-body :not(pre) > code {
+	font: 500 0.86em var(--mono);
+	padding: 0.1em 0.35em;
+	background: var(--paper-2);
+	border: 1px solid var(--hair);
+	border-radius: 0;
+	color: var(--ink);
+}
+.og-body a code {
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+/* code: a ruled box on darker paper */
+.og-body pre,
+.og-body .shiki {
+	font: 400 14px/1.65 var(--mono);
+	border-radius: 0;
+}
+.og-body pre {
+	margin: 1.4em 0;
+	padding: 18px 20px;
+	border: 1px solid var(--rule);
+	background: var(--paper-2) !important;
+	overflow-x: auto;
+	tab-size: 2;
+}
+.og-body .code-only > pre,
+.og-body [class*='code'] > pre {
+	margin: 0;
+}
+.og-body .code-only {
+	margin: 1.4em 0;
+}
+.og-body pre code {
+	font: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+}
+.og-code,
+.og-body .og-code {
+	border: 1px solid var(--rule);
+	border-radius: 0;
+	background: var(--paper-2);
+	margin: 1.4em 0;
+}
+.og-code pre {
+	border: 0;
+	margin: 0;
+}
+.og-body pre:where([data-lang], [data-file]) {
+	padding-top: calc(18px + var(--og-chrome-h, 2.3rem));
+}
+.og-body :is(.og-tabs, .og-code) pre:where([data-lang], [data-file]) {
+	padding-top: 18px;
+}
+/* the strip on top of a code block: file name or language, then link and copy */
+.og-body .og-code-actions {
+	border-radius: 0;
+	border-bottom: 1px solid var(--rule);
+	background: var(--paper);
+	margin: 1px;
+}
+.og-code-name {
+	font: 400 12px var(--mono);
+	color: var(--ink-3);
+}
+.og-code-name:not([data-file]) {
+	font: 400 11.5px var(--mono);
+	letter-spacing: 0.04em;
+	text-transform: lowercase;
+	color: var(--ink-3);
+}
+.og-copy,
+.og-code-link {
+	border-radius: 0 !important;
+	color: var(--ink-3);
+}
+.og-copy:hover {
+	color: var(--ink);
+	border-color: var(--rule);
+}
+/* shiki's two themes: the light one by default, the dark one in the dark */
+.shiki span {
+	color: var(--shiki-light);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) .shiki span {
+		color: var(--shiki-dark);
+	}
+}
+:root[data-theme='dark'] .shiki span {
+	color: var(--shiki-dark);
+}
+.og-mark,
+.line.highlighted {
+	background: var(--gold-soft);
+}
+.og-diff-add,
+.line.diff.add {
+	background: color-mix(in srgb, var(--green-ink) 14%, transparent);
+}
+.og-diff-remove,
+.line.diff.remove {
+	background: color-mix(in srgb, var(--red-ink) 14%, transparent);
+}
+
+/* tabs (code groups) */
+.og-tabs {
+	border: 1px solid var(--rule);
+	margin: 1.4em 0;
+	background: var(--paper-2);
+}
+.og-tabs-bar {
+	border-bottom: 1px solid var(--rule);
+	background: var(--paper);
+	border-radius: 0;
+}
+.og-tabs-tab {
+	font: 400 12.5px var(--mono);
+	color: var(--ink-3);
+	border-radius: 0;
+}
+.og-tabs-tab[aria-selected='true'] {
+	color: var(--ink);
+}
+.og-tabs-marker {
+	background: var(--gold);
+	border-radius: 0;
+	height: 2px;
+}
+.og-tabs pre {
+	border: 0;
+	margin: 0;
+}
+
+/* notes: a ruled box with a mono label */
+.og-admonition {
+	margin: 1.6em 0;
+	padding: 16px 20px 4px;
+	border: 1px solid var(--rule);
+	border-left: 5px solid var(--adm, var(--ink-3));
+	border-radius: 0;
+	background: var(--paper);
+}
+.og-admonition-tip,
+.og-admonition-info,
+.og-admonition-note {
+	--adm: var(--gold);
+}
+.og-admonition-warning,
+.og-admonition-caution,
+.og-admonition-danger {
+	--adm: var(--red-ink);
+}
+.og-admonition-title {
+	font: 500 12px/1.4 var(--mono);
+	letter-spacing: 0.02em;
+	color: var(--ink-3);
+	text-transform: lowercase;
+	margin: 0 0 8px;
+}
+.og-admonition p:last-child {
+	margin-bottom: 12px;
+}
+
+/* tables: one ruled frame, level lines between rows, nothing doubled */
+.og-body table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+	margin: 1.4em 0;
+	font-size: 15px;
+	border: 1px solid var(--rule);
+	width: max-content;
+	max-width: 100%;
+}
+.og-body :is(th, td) {
+	border: 0;
+	border-bottom: 1px solid var(--hair);
+	padding: 9px 16px;
+	text-align: left;
+	vertical-align: top;
+}
+.og-body :is(th, td) + :is(th, td) {
+	border-left: 1px solid var(--hair);
+}
+.og-body tr:last-child td {
+	border-bottom: 0;
+}
+.og-body th {
+	font: 500 12px/1.4 var(--mono);
+	letter-spacing: 0.02em;
+	color: var(--ink-3);
+	background: var(--paper-2);
+	border-bottom: 1px solid var(--rule);
+}
+
+/* ---------- the foot of a page ---------- */
+.og-doc-footer {
+	margin: 56px -56px 0;
+	border-top: 1px solid var(--rule);
+}
+.nt-edit {
+	display: block;
+	padding: 16px 56px;
+	font: 400 12.5px var(--mono);
+	color: var(--ink-2);
+	text-decoration: underline;
+	text-decoration-color: var(--hair);
+	text-underline-offset: 4px;
+}
+.nt-edit:hover {
+	color: var(--ink);
+	text-decoration-color: var(--gold);
+}
+
+.og-suggested {
+	margin: 0 -56px;
+	border-top: 1px solid var(--rule);
+	padding: 22px 56px;
+}
+.og-suggested-label {
+	font: 400 12px/1.4 var(--mono);
+	color: var(--ink-3);
+	text-transform: lowercase;
+	margin: 0 0 10px;
+}
+.og-suggested-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 22px;
+}
+.og-suggested-card {
+	border: 0;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+	box-shadow: none;
+	text-decoration: underline;
+	text-decoration-color: var(--gold);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+	color: var(--ink);
+}
+.og-suggested-card:hover {
+	background: var(--gold-soft);
+	transform: none;
+	box-shadow: none;
+}
+.og-suggested-title {
+	font-weight: 500;
+}
+
+/* previous / next: two blocks */
+.og-pager {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0;
+	margin: 0 -56px;
+	border-top: 1px solid var(--rule);
+}
+.og-pager-link {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 26px 56px 34px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	text-decoration: none;
+	color: var(--ink);
+	box-shadow: none;
+}
+.og-pager-link:hover {
+	background: var(--paper-2);
+	transform: none;
+	box-shadow: none;
+}
+.og-pager-next {
+	grid-column: 2;
+	text-align: right;
+	border-left: 1px solid var(--rule);
+}
+.og-pager-dir {
+	font: 400 12px/1.4 var(--mono);
+	color: var(--ink-3);
+	text-transform: lowercase;
+}
+.og-pager-title {
+	font: 800 30px/1 var(--display);
+	font-stretch: 70%;
+	letter-spacing: -0.015em;
+}
+.og-pager-link:hover .og-pager-title {
+	text-decoration: underline;
+	text-decoration-color: var(--gold);
+	text-decoration-thickness: 3px;
+	text-underline-offset: 6px;
+}
+
+/* ---------- search ---------- */
+.og-search-panel {
+	border: 1px solid var(--rule);
+	border-radius: 0;
+	background: var(--paper);
+	box-shadow: var(--og-shadow-lg);
+}
+.og-search-field,
+.og-searchpage-field {
+	font: 400 17px var(--sans);
+	border-radius: 0;
+	color: var(--ink);
+}
+.og-search-hit {
+	border-radius: 0;
+}
+.og-search-hit[aria-selected='true'],
+.og-search-hit:hover {
+	background: var(--paper-2);
+	box-shadow: inset 4px 0 var(--gold);
+}
+.og-search-hit-section {
+	font: 400 11.5px var(--mono);
+	color: var(--ink-3);
+	text-transform: lowercase;
+}
+.og-search-mark {
+	background: var(--gold-soft);
+	color: inherit;
+}
+.og-search-backdrop,
+.og-sheet-backdrop {
+	background: color-mix(in srgb, var(--paper) 60%, transparent);
+	backdrop-filter: blur(2px);
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 1200px) {
+	.og-doc {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.og-aside {
+		display: none;
+	}
+}
+@media (max-width: 900px) {
+	.og-shell .og-cframe {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.og-shell .og-cside {
+		display: none;
+	}
+	.og-article {
+		padding: 26px 20px 0;
+	}
+	.og-article > .og-body,
+	.og-doc-footer,
+	.og-suggested,
+	.og-pager {
+		margin-left: -20px;
+		margin-right: -20px;
+	}
+	.og-article > .og-body,
+	.nt-doc-footer,
+	.og-suggested,
+	.og-pager-link {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	.og-pager {
+		grid-template-columns: 1fr;
+	}
+	.og-pager-next {
+		grid-column: 1;
+		border-left: 0;
+		border-top: 1px solid var(--rule);
+	}
+	.og-body {
+		font-size: 16.5px;
+	}
+	.og-body pre {
+		margin-left: -20px;
+		margin-right: -20px;
+		border-left: 0;
+		border-right: 0;
+		font-size: 13px;
+	}
+	.og-mtoc {
+		margin: 22px 0 0;
+		border: 1px solid var(--rule);
+		border-radius: 0;
+		padding: 10px 14px;
+		background: none;
+	}
+	.og-mtoc-summary {
+		font: 400 12px var(--mono);
+		color: var(--ink-3);
+		text-transform: lowercase;
+	}
+	.og-bottombar {
+		background: var(--paper);
+		border-top: 1px solid var(--rule);
+		border-radius: 0;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+	.og-cbar-brand {
+		font: 800 21px/1 var(--display);
+		font-stretch: 66%;
+	}
+	.og-cbar-btn {
+		border-radius: 0;
+	}
+	.og-sheet,
+	.og-sheet-panel {
+		background: var(--paper);
+		border-top: 1px solid var(--rule);
+		border-radius: 0;
+	}
+	.og-sheet-item {
+		border-radius: 0;
+	}
+}
+@media (min-width: 901px) {
+	.og-mtoc {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* page changes: no cross-fade, so old and new text never sit on top of each other */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
+
+/* code fences with no language still leave room for the copy strip */
+.og-body pre:not([data-lang]):not([data-file]) {
+	padding-top: calc(18px + var(--og-chrome-h, 2.3rem));
+}
+
+/* ---------- pairs: words on the left, that section's code in a darker column on the right ----------
+   docs/pairs.js wraps each section in .og-pair > .og-words + .og-codes. */
+.og-words > :first-child {
+	margin-top: 0;
+}
+.og-codes:empty {
+	display: none;
+}
+@media (min-width: 1240px) {
+	.og-doc:has(.og-pair) {
+		--code-w: clamp(460px, 36vw, 620px);
+		grid-template-columns: minmax(0, 1fr) var(--code-w);
+		grid-template-rows: min-content min-content min-content 1fr;
+		background: linear-gradient(
+			to left,
+			var(--paper-2) calc(var(--code-w) - 1px),
+			var(--rule) 0 var(--code-w),
+			transparent 0
+		);
+	}
+	.og-doc:has(.og-pair) .og-article {
+		display: contents;
+	}
+	.og-doc:has(.og-pair) .og-eyebrow,
+	.og-doc:has(.og-pair) .og-title,
+	.og-doc:has(.og-pair) .og-summary {
+		grid-column: 1;
+		padding-inline: 56px;
+		margin: 0;
+	}
+	.og-doc:has(.og-pair) .og-eyebrow {
+		grid-row: 1;
+		padding-top: 34px;
+		padding-bottom: 18px;
+	}
+	.og-doc:has(.og-pair) .og-title {
+		grid-row: 2;
+	}
+	.og-doc:has(.og-pair) .og-summary {
+		grid-row: 3;
+		padding-top: 18px;
+		max-width: calc(40em + 112px);
+	}
+	.og-doc:has(.og-pair) .og-mtoc {
+		display: none;
+	}
+	.og-doc:has(.og-pair) .og-article > .og-body {
+		display: contents;
+	}
+	.og-doc:has(.og-pair) .og-article > :not(.og-eyebrow, .og-title, .og-summary, .og-mtoc, .og-body) {
+		grid-column: 1 / -1;
+		margin-inline: 0;
+		background: var(--paper);
+	}
+	.og-doc:has(.og-pair) .og-aside {
+		grid-column: 2;
+		grid-row: 1 / 5;
+		position: static;
+		border-left: 0;
+		padding: 34px 28px 24px;
+		max-height: 30rem;
+		overflow-y: auto;
+	}
+	.og-doc:has(.og-pair) .og-toc {
+		position: static;
+	}
+	/* the outline sits still at the top here, so it marks no section: it would only mark one
+	   while it is on screen, and be gone once you scroll on */
+	.og-doc:has(.og-pair) .og-toc-list::before {
+		display: none;
+	}
+	.og-doc:has(.og-pair) .og-toc-link.og-active {
+		font-weight: inherit;
+		color: var(--ink-2);
+	}
+	.og-pair {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		border-top: 1px solid var(--rule);
+	}
+	/* the first pair sits right under the title, its code under the outline */
+	.og-body > .og-pair:first-child {
+		display: contents;
+	}
+	.og-body > .og-pair:first-child > .og-words {
+		grid-column: 1;
+		grid-row: 4 / 6;
+		padding-top: 34px;
+	}
+	.og-body > .og-pair:first-child > .og-codes {
+		grid-column: 2;
+		grid-row: 5;
+		padding-top: 0;
+	}
+	.og-words {
+		grid-column: 1;
+		min-width: 0;
+		padding: 40px 56px 48px;
+	}
+	.og-words > * {
+		max-width: 46rem;
+	}
+	.og-codes {
+		grid-column: 2;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding: 40px 28px;
+	}
+	.og-codes:empty {
+		display: block;
+	}
+	.og-codes > * {
+		margin: 0 !important;
+	}
+	/* a small section's heading, sitting over its code */
+	.og-body .og-codes h3 {
+		font-size: 21px;
+		margin-top: 14px !important;
+		margin-bottom: -6px !important;
+	}
+	.og-body .og-codes h3:first-child {
+		margin-top: 0 !important;
+	}
+	.og-codes pre {
+		background: var(--paper) !important;
+		font-size: 13px;
+	}
+	/* the pair draws the rule, so a heading inside needs no rule or pull of its own */
+	.og-body .og-words h2,
+	.og-body .og-words h3 {
+		margin-top: 0;
+		border-bottom: 0;
+		padding-bottom: 0;
+	}
+	/* a smaller section (an h3) hangs off a hairline, not a full rule */
+	.og-pair:has(> .og-words > h3:first-child) {
+		border-top-color: var(--hair);
+	}
+}
+@media (max-width: 1239px) {
+	.og-pair + .og-pair {
+		margin-top: 2.4em;
+	}
+}
+
+/* the skip link stays fully hidden until a keyboard focuses it. ogygia slides it off the top with a
+   transition, and the theme switch's snapshot caught it mid-slide, so it flashed on screen. */
+.og-skip {
+	transition: none;
+}
+.og-skip:not(:focus-visible) {
+	opacity: 0;
+	pointer-events: none;
+	clip-path: inset(50%);
+}
+
+/* ---------- type hovers (twoslash) ---------- */
+:root {
+	--twoslash-popup-bg: var(--paper);
+	--twoslash-popup-color: var(--ink);
+	--twoslash-popup-shadow: 4px 4px 0 var(--paper-2);
+	--twoslash-border-color: var(--rule);
+	--twoslash-underline-color: var(--ink-3);
+	--twoslash-code-font: var(--mono);
+	--twoslash-code-font-size: 12.5px;
+	--twoslash-docs-font: var(--sans);
+	--twoslash-docs-color: var(--ink-2);
+	--twoslash-matched-color: var(--gold-ink);
+	--twoslash-cursor-color: var(--gold);
+}
+/* the popup inside the code is cut off by the code box's scrolling, so it stays hidden: the
+   TypeHover island shows a copy of it on top of the page instead */
+.twoslash .twoslash-hover .twoslash-popup-container {
+	display: none !important;
+}

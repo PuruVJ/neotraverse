@@ -1,17 +1,1 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- outlined box -->
-  <rect x="1.5" y="1.5" width="29" height="29" rx="7" stroke="#13c08a" stroke-width="2" />
-  <!-- the `n` drawn as a tree being traversed: root (top) → two leaf nodes (bottom) -->
-  <path
-    d="M9.5 23 V12 Q9.5 10.8 10.7 10.8 H21.3 Q22.5 10.8 22.5 12 V23"
-    stroke="#13c08a"
-    stroke-width="2.3"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <g fill="#13c08a">
-    <circle cx="16" cy="10.8" r="2.4" />
-    <circle cx="9.5" cy="23" r="2.1" />
-    <circle cx="22.5" cy="23" r="2.1" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#141310"/><path d="M18.6 4 10.6 16.6h7.2l-5.4 11.6" fill="none" stroke="#f2c94c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M17.9 16.6 23.6 22.6l-1.9 4" fill="none" stroke="#e6e1d4" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
