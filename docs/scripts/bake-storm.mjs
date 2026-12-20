@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { print } from '../src/lib/storm/storm.js';
 
 // the same inks as the site's --ink in each theme (src/lib/styles/tokens.css)
-const INKS = { light: '#141310', dark: '#e6e1d4' };
+const INKS = { light: '#151515', dark: '#e7e7e4' };
 
 for (const [name, ink] of Object.entries(INKS)) {
 	const file = new URL(`../src/lib/storm/storm-${name}.svg`, import.meta.url);

@@ -56,7 +56,6 @@ The "used in production" band on the home page: headline, the download counter, 
 <section class="used" aria-labelledby="used-by-heading">
 	<div class="top">
 		<div class="intro">
-			<p class="label">used in production</p>
 			<h2 id="used-by-heading">Used by {headlineNames}, and more</h2>
 			<p>Every name here links to a real <code>neotraverse</code> line in that project's <code>package.json</code>.</p>
 		</div>
@@ -92,7 +91,7 @@ The "used in production" band on the home page: headline, the download counter, 
 	<div class="bottom">
 		{#if textOnly.length}
 			<div>
-				<p class="label">also used by</p>
+				<h3>Also used by</h3>
 				<p class="also">
 					{#each textOnly as c, idx (c.repo)}<a href={c.evidenceUrl} target="_blank" rel="noreferrer" title={cardLabel(c)}
 							>{c.company}{#if c.product !== c.company}&nbsp;({c.product}){/if}</a
@@ -101,7 +100,7 @@ The "used in production" band on the home page: headline, the download counter, 
 			</div>
 		{/if}
 		<div>
-			<p class="label">direct npm dependents · checked {npmDependents.lastReviewed}</p>
+			<h3>Packages on npm that use it <small>checked {npmDependents.lastReviewed}</small></h3>
 			<ul class="deps">
 				{#each npmDependents.packages as pkg (pkg.name)}
 					<li><a href={pkg.npmUrl} target="_blank" rel="noreferrer">{pkg.name}</a></li>
@@ -119,29 +118,39 @@ The "used in production" band on the home page: headline, the download counter, 
 
 <style>
 	.used {
-		border-bottom: 1px solid var(--rule);
+		padding: 88px 0 96px;
 	}
-	.label {
-		margin: 0;
-	}
-	.top {
+	.top,
+	.bottom {
+		max-width: 76rem;
+		margin: 0 auto;
+		padding: 0 var(--pad, 28px);
 		display: grid;
 		grid-template-columns: 1.3fr 1fr;
-		border-bottom: 1px solid var(--rule);
+		gap: 64px;
+		align-items: end;
 	}
-	.top > div {
-		padding: 26px var(--pad, 28px) 30px;
-	}
-	.count {
-		border-left: 1px solid var(--rule);
+	.bottom {
+		grid-template-columns: 1fr 1.3fr;
+		align-items: start;
 	}
 	h2 {
-		font: 700 clamp(28px, 2.6vw, 36px) / 1.02 var(--display);
+		font: 700 clamp(36px, 4vw, 56px) / 1.02 var(--display);
 		font-stretch: 70%;
 		letter-spacing: -0.01em;
-		margin: 14px 0 10px;
+		margin: 0 0 14px;
 	}
-	.intro p:not(.label) {
+	h3 {
+		font: 700 22px / 1.1 var(--display);
+		font-stretch: 72%;
+		margin: 0;
+	}
+	h3 small {
+		font: 400 12px var(--mono);
+		color: var(--ink-3);
+		margin-left: 8px;
+	}
+	.intro p {
 		color: var(--ink-2);
 		margin: 0;
 		max-width: 480px;
@@ -182,7 +191,8 @@ The "used in production" band on the home page: headline, the download counter, 
 
 	.marquee {
 		overflow: hidden;
-		border-bottom: 1px solid var(--rule);
+		margin: 56px 0;
+		border-block: 1px solid var(--hair);
 		mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 	}
 	.track {
@@ -199,15 +209,13 @@ The "used in production" band on the home page: headline, the download counter, 
 		flex-direction: column;
 		align-items: center;
 		gap: 8px;
-		padding: 20px 30px;
-		border-right: 1px solid var(--hair);
+		padding: 22px 34px;
 		color: var(--ink-3);
 		text-decoration: none;
 		font: 12px var(--mono);
 	}
 	.track a:hover {
 		color: var(--ink);
-		background: var(--paper-2);
 	}
 	.track img {
 		height: 28px;
@@ -237,16 +245,8 @@ The "used in production" band on the home page: headline, the download counter, 
 		}
 	}
 
-	.bottom {
-		display: grid;
-		grid-template-columns: 1fr 1.3fr;
-	}
 	.bottom > div {
-		padding: 26px var(--pad, 28px) 30px;
 		min-width: 0;
-	}
-	.bottom > div + div {
-		border-left: 1px solid var(--rule);
 	}
 	.also {
 		margin: 12px 0 0;
@@ -280,11 +280,7 @@ The "used in production" band on the home page: headline, the download counter, 
 		.top,
 		.bottom {
 			grid-template-columns: 1fr;
-		}
-		.count,
-		.bottom > div + div {
-			border-left: 0;
-			border-top: 1px solid var(--rule);
+			gap: 40px;
 		}
 	}
 </style>

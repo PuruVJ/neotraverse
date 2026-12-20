@@ -25,13 +25,13 @@
    The site is an old print: ink on paper, and one colour, the gold of the lightning, for the path
    you are on. ink-2 and ink-3 are the quiet text; both stay above 4.5:1 on paper and paper-2. */
 :root {
-	--paper: #f3f1ea;
-	--paper-2: #e9e6dc;
-	--ink: #141310;
-	--ink-2: #46443e;
-	--ink-3: #5e5b54;
-	--rule: #141310;
-	--hair: rgba(20, 19, 16, 0.14);
+	--paper: #f6f6f4;
+	--paper-2: #ededea;
+	--ink: #151515;
+	--ink-2: #454545;
+	--ink-3: #5f5f5f;
+	--rule: #151515;
+	--hair: rgba(0, 0, 0, 0.12);
 	--gold: #e2a514;
 	--gold-soft: rgba(226, 165, 20, 0.2);
 	/* gold for words on paper: the bright gold is too pale to read */
@@ -54,11 +54,11 @@
 	:root:not([data-theme='light']) {
 		--paper: #121318;
 		--paper-2: #1a1c23;
-		--ink: #e6e1d4;
-		--ink-2: #c3beb1;
-		--ink-3: #9d998e;
+		--ink: #e7e7e4;
+		--ink-2: #c2c2be;
+		--ink-3: #9c9c98;
 		--rule: #3b3f4b;
-		--hair: rgba(230, 225, 212, 0.12);
+		--hair: rgba(255, 255, 255, 0.12);
 		--gold: #f2c94c;
 		--gold-soft: rgba(242, 201, 76, 0.16);
 		--gold-ink: #f2c94c;
@@ -71,11 +71,11 @@
 :root[data-theme='dark'] {
 	--paper: #121318;
 	--paper-2: #1a1c23;
-	--ink: #e6e1d4;
-	--ink-2: #c3beb1;
-	--ink-3: #9d998e;
+	--ink: #e7e7e4;
+	--ink-2: #c2c2be;
+	--ink-3: #9c9c98;
 	--rule: #3b3f4b;
-	--hair: rgba(230, 225, 212, 0.12);
+	--hair: rgba(255, 255, 255, 0.12);
 	--gold: #f2c94c;
 	--gold-soft: rgba(242, 201, 76, 0.16);
 	--gold-ink: #f2c94c;

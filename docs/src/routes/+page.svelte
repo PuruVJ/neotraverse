@@ -66,15 +66,14 @@
 			</svg>
 		</div>
 
-		<p class="label top-left">the library · zero dependencies</p>
-		<p class="label top-right">ctx.path → users.0.profile.address.city</p>
+		<p class="path-tag">ctx.path → users.0.profile.address.city</p>
 
 		<div class="copy">
 			<h1 id="hero-title">neotraverse</h1>
 			<p class="headline">Find your way through any object.</p>
 			<p class="sub">
 				It goes through every value inside, lets you read or change it, and always tells you the path
-				it took to get there.
+				it took to get there. Zero dependencies.
 			</p>
 			<div class="btns">
 				<a class="go" href="/guide/introduction">get started →</a>
@@ -84,89 +83,85 @@
 		</div>
 	</section>
 
-	<section class="row three">
-		<div>
-			<p class="label">coming from traverse</p>
-			<h2>Change one line</h2>
-			<p>Your code keeps working, quirks and all.</p>
-			<pre><span class="rm">-import traverse from 'traverse';</span>
+	<div class="sheet">
+		<section class="start">
+			<div>
+				<h2>Coming from traverse? Change one line.</h2>
+				<p>Your code keeps working, quirks and all.</p>
+				<pre><span class="rm">-import traverse from 'traverse';</span>
 <span class="ad">+import traverse from 'neotraverse/legacy';</span></pre>
-		</div>
-		<div>
-			<p class="label">starting fresh</p>
-			<h2>Import only what you use</h2>
-			<p>About 50 small functions. Use <code>get</code>, and only <code>get</code> ends up in your bundle.</p>
-			<pre><span class="k">import</span> {'{'} map, get, clone {'}'} <span class="k">from</span> <span class="s">'neotraverse'</span>;</pre>
-		</div>
-		<a class="stat" href="/reference/benchmarks">
-			<p class="label">against traverse</p>
-			<p class="big">{speed}×<small>faster on average</small></p>
-			<p>
-				And about {memory} times less memory on walks. All the functions together are {brotli} KB with
-				brotli.
-			</p>
-			<span class="more">see the benchmarks →</span>
+			</div>
+			<div>
+				<h2>Starting fresh? Import only what you use.</h2>
+				<p>About 50 small functions. Use <code>get</code>, and only <code>get</code> ends up in your bundle.</p>
+				<pre><span class="k">import</span> {'{'} map, get, clone {'}'} <span class="k">from</span> <span class="s">'neotraverse'</span>;</pre>
+			</div>
+		</section>
+
+		<a class="speed" href="/reference/benchmarks">
+			<span class="big">{speed}×</span>
+			<span class="speed-text">
+				faster than traverse on average, with about {memory} times less memory on walks. All the
+				functions together are {brotli} KB with brotli.
+				<span class="more">see the benchmarks →</span>
+			</span>
 		</a>
-	</section>
+	</div>
 
-	<section class="block" aria-labelledby="inside-title">
-		<header class="block-head">
-			<p class="label">what's inside</p>
-			<h2 id="inside-title">One walk, a lot of jobs</h2>
-		</header>
-		<div class="grid inside">
-			{#each inside as g (g.href)}
-				<a href={g.href}>
-					<p class="label">{g.label}</p>
-					<h3>{g.title}</h3>
-					<p class="fns">{#each g.fns as f, i (f)}<code>{f}</code>{i < g.fns.length - 1 ? ' ' : ''}{/each}</p>
-				</a>
-			{/each}
-			<a class="all" href="/api/core">
-				<p class="label">all of it</p>
-				<h3>Read the API →</h3>
-			</a>
-		</div>
-	</section>
+	<div class="strip" aria-hidden="true"></div>
 
-	<section class="block" aria-labelledby="which-title">
-		<header class="block-head">
-			<p class="label">four doors</p>
-			<h2 id="which-title">Which one should I import?</h2>
-		</header>
-		<div class="grid four">
-			{#each imports as m, i (m.name)}
-				<a href={m.href} class:first={i === 0}>
-					<p class="label">{i === 0 ? 'the default' : 'import from'}</p>
-					<h3><code>{m.name}</code></h3>
-					<p>{m.what}</p>
-				</a>
-			{/each}
-		</div>
-	</section>
+	<div class="sheet">
+		<section aria-labelledby="inside-title">
+			<h2 id="inside-title" class="title">One walk, a lot of jobs.</h2>
+			<ul class="list">
+				{#each inside as g (g.href)}
+					<li>
+						<a href={g.href}>
+							<span class="name">{g.title} <span class="arrow">→</span></span>
+							<span class="fns">{#each g.fns as f (f)}<code>{f}</code>{/each}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+			<a class="cta" href="/api/core">read the whole API →</a>
+		</section>
 
-	<section class="row two">
-		<a href="/concepts/security">
-			<p class="label">safe with strangers</p>
-			<h2>Hostile JSON can't make you an admin</h2>
-			<p>
-				A key called <code>__proto__</code> can sneak onto every object you have. neotraverse never
-				lets it.
-			</p>
-			<pre><span class="k">const</span> evil = JSON.parse(<span class="s">'&#123;"__proto__":&#123;"isAdmin":true&#125;&#125;'</span>);
+		<section aria-labelledby="which-title">
+			<h2 id="which-title" class="title">Which one should I import?</h2>
+			<ul class="list">
+				{#each imports as m, i (m.name)}
+					<li class:first={i === 0}>
+						<a href={m.href}>
+							<span class="name"><code>{m.name}</code>{#if i === 0}<span class="tag">start here</span>{/if}</span>
+							<span class="what">{m.what}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section class="pair">
+			<a href="/concepts/security">
+				<h2>Hostile JSON can't make you an admin.</h2>
+				<p>
+					A key called <code>__proto__</code> can sneak onto every object you have. neotraverse never
+					lets it.
+				</p>
+				<pre><span class="k">const</span> evil = JSON.parse(<span class="s">'&#123;"__proto__":&#123;"isAdmin":true&#125;&#125;'</span>);
 <span class="k">const</span> copy = clone(evil);
 copy.isAdmin; <span class="d">// undefined</span></pre>
-		</a>
-		<a href="/safe/why">
-			<p class="label">neotraverse/safe</p>
-			<p class="big">200,000<small>levels deep</small></p>
-			<p>
-				The default walk stops at about 2,000 levels, because JavaScript runs out of stack.
-				<code>/safe</code> keeps going, and can stop the moment it has what you need.
-			</p>
-			<span class="more">why /safe exists →</span>
-		</a>
-	</section>
+				<span class="more">how it stays safe →</span>
+			</a>
+			<a href="/safe/why">
+				<h2>Walk 200,000 levels deep.</h2>
+				<p>
+					The default walk stops at about 2,000 levels, because JavaScript runs out of stack.
+					<code>neotraverse/safe</code> keeps going, and can stop the moment it has what you need.
+				</p>
+				<span class="more">why /safe exists →</span>
+			</a>
+		</section>
+	</div>
 
 	<UsedBy />
 </main>
@@ -180,7 +175,6 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 	.hero {
 		position: relative;
 		min-height: 600px;
-		border-bottom: 1px solid var(--rule);
 		overflow: hidden;
 		isolation: isolate;
 	}
@@ -190,11 +184,13 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 		z-index: -1;
 		background: var(--storm-light) right center / cover no-repeat;
 	}
-	:global(:root[data-theme='dark']) .art {
+	:global(:root[data-theme='dark']) .art,
+	:global(:root[data-theme='dark']) .strip {
 		background-image: var(--storm-dark);
 	}
 	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .art {
+		:global(:root:not([data-theme='light'])) .art,
+		:global(:root:not([data-theme='light'])) .strip {
 			background-image: var(--storm-dark);
 		}
 	}
@@ -252,25 +248,21 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 		}
 	}
 
-	.top-left,
-	.top-right {
+	.path-tag {
 		position: absolute;
 		top: 30px;
-		margin: 0;
-	}
-	.top-left {
-		left: var(--pad);
-	}
-	.top-right {
 		right: var(--pad);
+		margin: 0;
+		font: 12px var(--mono);
+		color: var(--ink-3);
 		background: var(--paper);
 		padding: 2px 6px;
 		border: 1px solid var(--hair);
 	}
 
 	.copy {
-		padding: 96px var(--pad) 56px;
-		max-width: 640px;
+		padding: 110px var(--pad) 64px max(var(--pad), calc((100% - 76rem) / 2 + var(--pad)));
+		max-width: calc(640px + max(0px, (100% - 76rem) / 2));
 	}
 	h1 {
 		font: 800 clamp(64px, 11vw, 148px) / 0.86 var(--display);
@@ -328,48 +320,33 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 		user-select: all;
 	}
 
-	/* blocks split by 1px rules */
-	.row {
-		display: grid;
-		border-bottom: 1px solid var(--rule);
+	/* the rest: one centred sheet that flows down, no boxes */
+	.sheet {
+		max-width: 76rem;
+		margin: 0 auto;
+		padding: 0 var(--pad);
 	}
-	.three {
-		grid-template-columns: repeat(3, 1fr);
+	.sheet > section,
+	.sheet > .speed {
+		padding: 88px 0 0;
 	}
-	.two {
-		grid-template-columns: repeat(2, 1fr);
+	.sheet:last-of-type {
+		padding-bottom: 96px;
 	}
-	.row > *,
-	.grid > a {
-		padding: 26px var(--pad) 30px;
-		color: inherit;
-		text-decoration: none;
-		display: block;
-		min-width: 0;
-	}
-	.row > * + * {
-		border-left: 1px solid var(--rule);
-	}
-	a.stat:hover,
-	.two > a:hover,
-	.grid > a:hover {
-		background: var(--paper-2);
-	}
-	.row h2,
-	.block-head h2 {
-		font: 700 clamp(28px, 2.6vw, 36px) / 1.02 var(--display);
+	h2 {
+		font: 700 clamp(28px, 2.6vw, 36px) / 1.05 var(--display);
 		font-stretch: 70%;
 		letter-spacing: -0.01em;
-		margin: 14px 0 8px;
+		margin: 0 0 10px;
 	}
-	.row p:not(.label),
-	.grid p:not(.label) {
+	.title {
+		font-size: clamp(36px, 4vw, 56px);
+		margin-bottom: 28px;
+	}
+	p {
 		color: var(--ink-2);
 		margin: 0;
-		max-width: 420px;
-	}
-	.label {
-		margin: 0;
+		max-width: 34rem;
 	}
 	code {
 		font: 500 0.86em var(--mono);
@@ -379,10 +356,11 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 	}
 	pre {
 		font: 13px/1.6 var(--mono);
-		margin: 16px 0 0;
-		padding: 12px 14px;
+		margin: 20px 0 0;
+		padding: 14px 16px;
 		border: 1px solid var(--rule);
 		background: var(--paper);
+		box-shadow: 6px 6px 0 var(--paper-2);
 		overflow-x: auto;
 	}
 	pre .k,
@@ -398,66 +376,104 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 	pre .rm {
 		color: var(--red-ink);
 	}
-	.big {
-		font: 800 clamp(56px, 6vw, 84px) / 0.9 var(--display);
-		font-stretch: 70%;
-		letter-spacing: -0.03em;
-		margin: 12px 0 14px !important;
-		color: var(--ink) !important;
-	}
-	.big small {
-		font: 500 15px var(--sans);
-		color: var(--ink-2);
-		letter-spacing: 0;
-		margin-left: 8px;
-	}
 	.more {
 		display: inline-block;
-		margin-top: 14px;
+		margin-top: 16px;
 		font: 500 13px var(--mono);
+		color: var(--ink);
 		text-decoration: underline;
 		text-decoration-color: var(--gold);
 		text-underline-offset: 4px;
 	}
 
-	.block {
-		border-bottom: 1px solid var(--rule);
-	}
-	.block-head {
-		padding: 26px var(--pad) 24px;
-		border-bottom: 1px solid var(--rule);
-	}
-	.block-head h2 {
-		margin-bottom: 0;
-	}
-	.grid {
+	.start {
 		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 64px;
 	}
-	/* inner rules: each cell draws its own right and bottom line, the grid hides the outer ones */
-	.grid {
-		overflow: hidden;
+	.start > div {
+		min-width: 0;
 	}
-	.grid > a {
-		box-shadow:
-			1px 0 0 var(--rule),
-			0 1px 0 var(--rule);
+
+	.speed {
+		display: flex;
+		align-items: baseline;
+		gap: 28px;
+		color: inherit;
+		text-decoration: none;
 	}
-	.inside {
-		grid-template-columns: repeat(4, 1fr);
+	.big {
+		font: 800 clamp(72px, 9vw, 128px) / 0.85 var(--display);
+		font-stretch: 70%;
+		letter-spacing: -0.03em;
+		color: var(--ink);
+		flex: none;
 	}
-	.four {
-		grid-template-columns: repeat(4, 1fr);
+	.speed-text {
+		font-size: 19px;
+		line-height: 1.5;
+		color: var(--ink-2);
+		max-width: 34rem;
 	}
-	.grid h3 {
-		font: 700 24px / 1.05 var(--display);
+	.speed:hover .more {
+		text-decoration-thickness: 2px;
+	}
+
+	/* a strip of the sea from the print, between the two halves */
+	.strip {
+		height: 50px;
+		margin-top: 96px;
+		background: var(--storm-light) left bottom / 1600px auto repeat-x;
+		opacity: 0.7;
+	}
+
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--hair);
+	}
+	.list li {
+		border-bottom: 1px solid var(--hair);
+	}
+	.list a {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		gap: 24px;
+		align-items: baseline;
+		padding: 18px 0;
+		color: inherit;
+		text-decoration: none;
+	}
+	.list .name {
+		font: 700 24px / 1.1 var(--display);
 		font-stretch: 72%;
-		margin: 12px 0 10px;
+		color: var(--ink);
 	}
-	.grid h3 code {
-		font: 600 15px var(--mono);
+	.list .name code {
+		font: 600 16px var(--mono);
 		background: none;
 		border: 0;
 		padding: 0;
+	}
+	.arrow {
+		display: inline-block;
+		color: var(--gold-ink);
+		opacity: 0;
+		transform: translateX(-6px);
+		transition:
+			opacity 0.15s,
+			transform 0.15s;
+	}
+	.list a:hover .arrow,
+	.list a:focus-visible .arrow {
+		opacity: 1;
+		transform: none;
+	}
+	.list a:hover .name {
+		text-decoration: underline;
+		text-decoration-color: var(--gold);
+		text-underline-offset: 5px;
 	}
 	.fns {
 		display: flex;
@@ -467,40 +483,48 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 	.fns code {
 		font-size: 12.5px;
 	}
-	.all {
-		background: var(--paper-2);
+	.what {
+		color: var(--ink-2);
 	}
-	.all h3 {
+	.tag {
+		margin-left: 10px;
+		font: 500 11px var(--mono);
+		background: var(--gold);
+		color: var(--on-gold);
+		padding: 2px 6px;
+		vertical-align: 2px;
+	}
+	.cta {
+		display: inline-block;
+		margin-top: 28px;
+		border: 1px solid var(--rule);
+		padding: 10px 18px;
+		font: 500 14px var(--mono);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.cta:hover {
+		background: var(--gold);
+		border-color: var(--gold);
+		color: var(--on-gold);
+	}
+
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 64px;
+	}
+	.pair > a {
+		color: inherit;
+		text-decoration: none;
+		min-width: 0;
+	}
+	.pair > a:hover h2 {
 		text-decoration: underline;
 		text-decoration-color: var(--gold);
 		text-underline-offset: 6px;
 	}
-	.four .first {
-		position: relative;
-	}
-	.four .first::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 0;
-		bottom: 0;
-		width: 5px;
-		background: var(--gold);
-	}
 
-	@media (max-width: 1100px) {
-		.inside,
-		.four {
-			grid-template-columns: repeat(2, 1fr);
-		}
-		.three {
-			grid-template-columns: 1fr;
-		}
-		.three > * + * {
-			border-left: 0;
-			border-top: 1px solid var(--rule);
-		}
-	}
 	@media (max-width: 900px) {
 		.hero {
 			min-height: 0;
@@ -512,27 +536,30 @@ copy.isAdmin; <span class="d">// undefined</span></pre>
 			order: 2;
 			height: 300px;
 			z-index: 0;
-			border-top: 1px solid var(--rule);
 		}
-		.top-right {
+		.path-tag {
 			display: none;
 		}
 		.copy {
 			padding: 72px var(--pad) 36px;
 		}
+		.start,
+		.pair {
+			grid-template-columns: 1fr;
+			gap: 56px;
+		}
+		.speed {
+			flex-direction: column;
+			gap: 12px;
+		}
+		.list a {
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
 	}
 	@media (max-width: 700px) {
 		.home {
 			--pad: 18px;
-		}
-		.two,
-		.inside,
-		.four {
-			grid-template-columns: 1fr;
-		}
-		.two > * + * {
-			border-left: 0;
-			border-top: 1px solid var(--rule);
 		}
 		.btns .npm {
 			display: none;

@@ -829,3 +829,9 @@ a {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* page changes: no cross-fade, so old and new text never sit on top of each other */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
