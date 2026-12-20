@@ -974,3 +974,14 @@ a {
 		margin-top: 2.4em;
 	}
 }
+
+/* the skip link stays fully hidden until a keyboard focuses it. ogygia slides it off the top with a
+   transition, and the theme switch's snapshot caught it mid-slide, so it flashed on screen. */
+.og-skip {
+	transition: none;
+}
+.og-skip:not(:focus-visible) {
+	opacity: 0;
+	pointer-events: none;
+	clip-path: inset(50%);
+}
