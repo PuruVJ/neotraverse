@@ -28,32 +28,47 @@ export function rng(seed) {
 }
 
 /**
- * The bolt: a branch is four short zig-zag pieces, and it forks at its end. The first branch of
- * every fork the walk picks is the path. Returns every branch with its points, width, depth, and
- * whether it is on the path.
+ * The bolt, shaped like real lightning: one long main channel that zig-zags hard, with short side
+ * streamers that split once or twice and die out. The main channel is the path the walk takes; it
+ * is cut into six branches, and the joints between them are the forks where a key is written.
+ * Returns every branch with its points, width, depth, and whether it is on the path.
  */
 export function bolt() {
-	const r = rng(8);
+	const r = rng(23);
 	const out = [];
-	function grow(x, y, a, len, w, d, onPath) {
-		if (d > 6) return;
+	/** a run of short straight pieces, each pointing a sharp random way off the heading */
+	function zig(x, y, a, len, pieces, jag) {
 		const pts = [[x, y]];
-		let px = x, py = y, pa = a;
-		for (let k = 0; k < 4; k++) {
-			pa += (r() - 0.5) * 0.8;
-			px += (Math.cos(pa) * len) / 4;
-			py += (Math.sin(pa) * len) / 4;
-			pts.push([f1(px), f1(py)]);
+		for (let k = 0; k < pieces; k++) {
+			const pa = a + (r() - 0.5) * jag;
+			x += (Math.cos(pa) * len) / pieces;
+			y += (Math.sin(pa) * len) / pieces;
+			pts.push([f1(x), f1(y)]);
 		}
-		out.push({ pts, w, d, onPath });
-		const kids = d === 0 ? 2 : r() < 0.7 ? 2 : 1;
-		const pick = onPath ? Math.floor(r() * kids) : -1;
-		for (let i = 0; i < kids; i++) {
-			const na = a + (i - (kids - 1) / 2) * 0.55 * (0.7 + r() * 0.6) + (r() - 0.5) * 0.25;
-			grow(px, py, na, len * (0.78 + r() * 0.15), w * 0.62, d + 1, i === pick);
+		return pts;
+	}
+	/** a side streamer: thin, short, splits at most twice */
+	function streamer(x, y, a, len, w, d, left) {
+		const pts = zig(x, y, a, len, 4, 1.3);
+		out.push({ pts, w, d, onPath: false });
+		if (left <= 0) return;
+		const [ex, ey] = pts.at(-1);
+		streamer(ex, ey, a + (r() - 0.5) * 0.5, len * 0.7, w * 0.7, d + 1, left - 1);
+		if (r() < 0.45) streamer(ex, ey, a + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.4), len * 0.5, w * 0.6, d + 1, left - 2);
+	}
+	let x = 1190;
+	let y = 30;
+	const heading = Math.PI / 2 + 0.42;
+	for (let d = 0; d < 6; d++) {
+		const pts = zig(x, y, heading + (r() - 0.5) * 0.3, 106, 5, 1.5);
+		out.push({ pts, w: 7 - d * 0.5, d, onPath: true });
+		[x, y] = pts.at(-1);
+		// a streamer leaves the channel at every joint but the last, on alternating sides
+		if (d < 5) {
+			const side = d % 2 ? -1 : 1;
+			streamer(x, y, heading + side * (0.6 + r() * 0.5), 70 + r() * 70, 2.6, d + 1, d < 2 ? 2 : 1);
 		}
 	}
-	grow(1190, 30, Math.PI / 2, 126, 7, 0, true);
 	return out;
 }
 
