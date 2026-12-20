@@ -6,7 +6,7 @@ summary: neotraverse walks through every value inside an object and lets you rea
 
 neotraverse goes through every value inside an object, however deep, and lets you read it or change it. It started as my TypeScript rewrite of [`traverse`](https://github.com/ljharb/js-traverse). It has zero dependencies, it's safe to use on data you don't trust, and it's about 5 times faster than `traverse` while using about 6 times less memory (up to 10 times faster on some walks).
 
-```ts
+```ts twoslash
 import { forEach } from 'neotraverse';
 
 const obj = { a: 1, b: 2, c: [3, 4] };
@@ -43,7 +43,7 @@ npm install neotraverse
 
 The rest of these docs grab everything as `t`, so it's clear where each function comes from. In your app, named imports like `import { forEach, clone } from 'neotraverse'` are the better habit.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const obj = { a: 1, b: 2, c: [3, 4] };

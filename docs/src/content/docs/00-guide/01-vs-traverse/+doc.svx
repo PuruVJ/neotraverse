@@ -34,7 +34,7 @@ If you use the legacy build, nothing about how you think changes:
 - Callbacks get the context as `this` (`this.update`, `this.path`, `this.isLeaf`, …)
 - Options and return values are what you already know from `traverse`
 
-```ts
+```ts twoslash
 import traverse from 'neotraverse/legacy';
 
 traverse({ a: 1, b: 2 }).forEach(function (x) {
@@ -65,7 +65,7 @@ This is the biggest change, and you don't have to make it to migrate. But it's w
 | Context  | `this`                             | The first argument, `ctx`           |
 | Imports  | Default export, then methods on it | Named functions, tree-shakeable     |
 
-```ts
+```ts twoslash
 import { forEach } from 'neotraverse';
 
 forEach({ a: 1, b: 2 }, (ctx, x) => {
@@ -76,6 +76,8 @@ forEach({ a: 1, b: 2 }, (ctx, x) => {
 Everything you had on `this` has the same name on `ctx` ([context reference](/concepts/context)).
 
 ### Options go last
+
+In traverse you gave the options to `traverse()` first, then called a method on what came back. Here there is nothing to set up first. You call the function you need, and the options are always its last argument, after your callback.
 
 ```ts
 // traverse
@@ -121,7 +123,7 @@ npm uninstall traverse @types/traverse
 +import traverse from 'neotraverse/legacy';
 ```
 
-```js [3. Or alias it in your bundler, no code changes]
+```js twoslash [3. Or alias it in your bundler, no code changes]
 // vite.config.js
 export default {
   resolve: { alias: { traverse: 'neotraverse/legacy' } }

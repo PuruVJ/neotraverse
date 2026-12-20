@@ -40,7 +40,7 @@ The default `neotraverse` import gives you `ctx` as an argument, not `this`. Tha
 
 ::: code-group
 
-```js [traverse (before)]
+```js twoslash [traverse (before)]
 import traverse from 'traverse';
 
 traverse(obj).forEach(function (x) {
@@ -48,7 +48,7 @@ traverse(obj).forEach(function (x) {
 });
 ```
 
-```js [neotraverse/legacy (drop-in)]
+```js twoslash [neotraverse/legacy (drop-in)]
 import traverse from 'neotraverse/legacy';
 
 // identical to `traverse`, `this` is the context
@@ -57,7 +57,7 @@ traverse(obj).forEach(function (x) {
 });
 ```
 
-```js [neotraverse (functions)]
+```js twoslash [neotraverse (functions)]
 import { map } from 'neotraverse';
 
 // ctx comes first, the value second (great with arrow functions)
@@ -88,7 +88,7 @@ The `Traverse` class at `neotraverse/modern` is **deprecated and will be removed
 
 For ES2015 or CommonJS, `require` the legacy build. It's the same drop-in:
 
-```js
+```js twoslash
 const traverse = require('neotraverse/legacy');
 ```
 
@@ -96,7 +96,7 @@ const traverse = require('neotraverse/legacy');
 
 Point `traverse` at `neotraverse/legacy` in your bundler and leave your imports alone. With Vite:
 
-```js
+```js twoslash
 // vite.config.js
 export default {
   resolve: {

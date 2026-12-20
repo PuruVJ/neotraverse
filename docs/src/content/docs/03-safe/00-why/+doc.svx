@@ -6,7 +6,7 @@ summary: A second version of neotraverse that never runs out of stack. For objec
 
 `neotraverse/safe` can walk an object 200,000 levels deep without crashing, and it can stop the moment you have what you need. It's an extra you choose, not a replacement. The default `neotraverse` is still the fast one. Use `/safe` when the object is very deep, very big, not trusted, or when you only need a part of it.
 
-```ts
+```ts twoslash
 import {
   visit,
   transform,
@@ -90,7 +90,7 @@ Each `Visit` is a new record, safe to keep around:
 
 **Options** (shared with `transform` and the other functions, where they make sense):
 
-```ts
+```ts twoslash
 interface VisitOptions {
   order?: 'pre' | 'post' | 'breadth'; // default 'pre' (parents first)
   match?: string; // glob pattern; yields only matches, PRUNES descent

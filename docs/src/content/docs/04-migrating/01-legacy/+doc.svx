@@ -6,7 +6,7 @@ summary: neotraverse/legacy works exactly like the original traverse, this and a
 
 `neotraverse/legacy` works exactly like the original [`traverse`](https://github.com/ljharb/js-traverse). The callback gets its context as `this`, not as a `ctx` argument. If you're coming from `traverse`, change one import and you're done.
 
-```ts
+```ts twoslash
 import traverse from 'neotraverse/legacy';
 
 const obj = { a: 1, b: 2, c: [3, 4] };
@@ -32,7 +32,7 @@ npm uninstall traverse @types/traverse   # types are built in now
 
 For CommonJS or older runtimes, `require` the same build. The API is the same:
 
-```js
+```js twoslash
 const traverse = require('neotraverse/legacy');
 ```
 

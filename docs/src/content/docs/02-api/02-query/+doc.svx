@@ -6,7 +6,7 @@ summary: find, filter, some, every and reduce, like the array ones, but over eve
 
 These work like the array methods you already know. The difference is they look at every value in the whole object, however deep it is.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 ```
 
@@ -14,7 +14,7 @@ import * as t from 'neotraverse';
 
 `t.find`, `t.filter`, `t.some` and `t.every` check every value, the root included. The ones that can stop early do. `find` and `some` stop at the first match, and `every` stops at the first miss.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const tree = { a: 1, b: { c: 2, d: 3 } };
@@ -27,7 +27,9 @@ t.every(tree, (ctx, x) => typeof x !== 'string'); // true
 
 ### Getting every leaf
 
-```ts
+A leaf is a value with nothing inside it: a number, a string, `null`, or an empty object or array. `ctx.isLeaf` tells you when you're on one, so `filter` with it gives you every plain value in the object, in the order the walk meets them, with all the nesting flattened away.
+
+```ts twoslash
 import * as t from 'neotraverse';
 
 const leaves = t.filter({ a: [1, 2, 3], b: 4, d: { e: [7, 8], f: 9 } }, (ctx) => ctx.isLeaf);
@@ -40,7 +42,9 @@ const leaves = t.filter({ a: [1, 2, 3], b: 4, d: { e: [7, 8], f: 9 } }, (ctx) =>
 
 ### Adding up every number
 
-```ts
+`reduce` hands your callback the context, the total so far, and the value. Return the new total. Objects and arrays come through too, so check the type and pass the total on unchanged for anything that isn't a number. Start from `0`, so the root object is counted like any other value instead of being the starting total.
+
+```ts twoslash
 import * as t from 'neotraverse';
 
 const nested = { a: 1, b: { c: 2, d: 3 } };

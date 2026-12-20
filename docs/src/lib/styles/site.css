@@ -254,11 +254,13 @@ a {
 .og-toc-link.og-active {
 	color: var(--ink);
 	font-weight: 600;
-	box-shadow: inset 3px 0 var(--gold);
-	padding-left: 10px;
 }
-.og-toc-d3 .og-toc-link.og-active {
-	padding-left: 24px;
+/* ogygia's moving marker is the one line beside the open section */
+.og-toc-list::before {
+	width: 3px;
+	left: 0;
+	border-radius: 0;
+	background: var(--gold);
 }
 .og-toc-title {
 	display: none;
@@ -911,6 +913,15 @@ a {
 	.og-doc:has(.og-pair) .og-toc {
 		position: static;
 	}
+	/* the outline sits still at the top here, so it marks no section: it would only mark one
+	   while it is on screen, and be gone once you scroll on */
+	.og-doc:has(.og-pair) .og-toc-list::before {
+		display: none;
+	}
+	.og-doc:has(.og-pair) .og-toc-link.og-active {
+		font-weight: inherit;
+		color: var(--ink-2);
+	}
 	.og-pair {
 		grid-column: 1 / -1;
 		display: grid;
@@ -953,6 +964,15 @@ a {
 	.og-codes > * {
 		margin: 0 !important;
 	}
+	/* a small section's heading, sitting over its code */
+	.og-body .og-codes h3 {
+		font-size: 21px;
+		margin-top: 14px !important;
+		margin-bottom: -6px !important;
+	}
+	.og-body .og-codes h3:first-child {
+		margin-top: 0 !important;
+	}
 	.og-codes pre {
 		background: var(--paper) !important;
 		font-size: 13px;
@@ -984,4 +1004,22 @@ a {
 	opacity: 0;
 	pointer-events: none;
 	clip-path: inset(50%);
+}
+
+/* ---------- type hovers (twoslash) ---------- */
+:root {
+	--twoslash-popup-bg: var(--paper);
+	--twoslash-popup-color: var(--ink);
+	--twoslash-popup-shadow: 4px 4px 0 var(--paper-2);
+	--twoslash-border-color: var(--rule);
+	--twoslash-underline-color: var(--ink-3);
+	--twoslash-code-font: var(--mono);
+	--twoslash-code-font-size: 12.5px;
+	--twoslash-docs-font: var(--sans);
+	--twoslash-docs-color: var(--ink-2);
+	--twoslash-matched-color: var(--gold-ink);
+	--twoslash-cursor-color: var(--gold);
+}
+.twoslash .twoslash-popup-container {
+	border-radius: 0;
 }

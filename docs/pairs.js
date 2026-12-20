@@ -63,8 +63,19 @@ export function pairUp(source) {
 	}
 	if (!found) return null;
 
+	// a small section that is only a heading and code would sit alone with nothing beside its
+	// heading, so its heading goes over its code, in the section before it
+	const merged = [];
+	for (const section of sections) {
+		const text = section.words.join('\n').trim();
+		const prev = merged.at(-1);
+		if (prev && section.codes.length && /^### [^\n]*$/.test(text)) {
+			prev.codes.push(text, ...section.codes);
+		} else merged.push(section);
+	}
+
 	const out = [head];
-	for (const { words, codes } of sections) {
+	for (const { words, codes } of merged) {
 		const text = words.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 		if (!text && !codes.length) continue;
 		const code = codes.length ? `\n\n${codes.join('\n\n')}\n\n` : '';

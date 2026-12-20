@@ -6,7 +6,7 @@ summary: Get values one at a time with a for loop, and break out whenever you li
 
 `t.paths` and `t.nodes` build a full array before you see anything. `values` and `entries` hand you one value at a time, so you can `break` out of the loop as soon as you have what you need. Circular references are visited once and not gone into again.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const tree = { a: 1, b: { c: 2 } };
@@ -36,7 +36,7 @@ If you do want to go in, pass `descendIntoMapSet: true` ([Options](/concepts/opt
 
 ### Walking into a Map
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const m = new Map([['k', { v: 1 }]]);

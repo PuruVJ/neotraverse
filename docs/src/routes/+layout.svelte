@@ -9,6 +9,7 @@
 	import '@ogygia/content/theme.css';
 	import '@ogygia/content/shell.css';
 	import '$lib/styles/tokens.css';
+	import '@shikijs/twoslash/style-rich.css';
 	import '$lib/styles/site.css';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';

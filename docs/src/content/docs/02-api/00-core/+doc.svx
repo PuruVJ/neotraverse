@@ -6,7 +6,7 @@ summary: The everyday functions. Walk and change every value, fold it into one, 
 
 These are the ones you'll use most. Every callback gets the [context](/concepts/context) first and the value second.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 ```
 
@@ -14,7 +14,7 @@ import * as t from 'neotraverse';
 
 `t.map(obj, fn, options?)` runs `fn` on every value and gives you back a **new** object. Call `ctx.update(value)` to change a value in the copy. Your original stays as it was.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const input = { a: 1, nested: { b: 2 } };
@@ -26,6 +26,8 @@ const out = t.map(input, (ctx, x) => {
 ```
 
 ### Removing circular references
+
+An object can hold itself, somewhere deep inside it. Code that walks it would go round in circles, and `JSON.stringify` throws on it. The walk spots it for you: when a value is one of its own parents, `ctx.circular` points at that parent, and the walk doesn't go back inside. Call `ctx.remove()` there and you get a copy with the loop cut out, ready for JSON.
 
 ```ts
 import * as t from 'neotraverse';
@@ -43,7 +45,7 @@ const scrubbed = t.map(obj, (ctx) => {
 
 `t.forEach(obj, fn, options?)` is like `t.map`, but `ctx.update()` changes `obj` **in place**. It gives you back the same object.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const obj = [5, 6, -3, [7, 8, -2, 1], { f: 10, g: -13 }];
@@ -70,7 +72,7 @@ Both build a full array. If you'd rather get one at a time, see [Iteration](/api
 
 `t.clone(obj, options?)` makes a deep copy. It handles circular references, `Date`, `RegExp`, `Error`, typed arrays, and `Map` and `Set` (with their entries deep-copied too). It's also safe against prototype pollution. See [Types](/concepts/types) for what happens to each kind of value.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const live = { count: 0 };
@@ -85,7 +87,7 @@ live.count; // 0, unchanged
 
 Want to write paths as strings? See [Paths → getPath](/api/paths#getPath).
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const obj = { a: { b: 1 } };

@@ -6,7 +6,7 @@ summary: Every callback gets a ctx. It tells you where you are in the object and
 
 Every callback gets `ctx` as its first argument. It tells you where you are (the path, the key, the parent) and it's how you change things (`update`, `remove`, `block`).
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 t.forEach({ a: 1, b: { c: 2 } }, (ctx, x) => {
@@ -73,7 +73,7 @@ If you only want to log one of these, [`toJSON`](/api/structural#toJSON) is easi
 
 `nextSibling()` and `prevSibling()` give you a small context for the value right next to you. They don't walk anything again, they read the parent's current keys. So unlike `isFirst` and `isLast`, you can trust them when you need the value next door.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const obj = { a: 1, b: 2, c: 3 };

@@ -6,7 +6,7 @@ summary: Remove values, cut off deep parts, compare, freeze, turn circular objec
 
 These change the shape of an object, or compare two of them.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 ```
 
@@ -16,7 +16,9 @@ import * as t from 'neotraverse';
 
 ### Removing secrets
 
-```ts
+Strip what shouldn't leave your server before you log an object or send it on. The check here looks at the value, but you can just as well look at the key, with `ctx.key === 'password'`. You get a new object back, and the one you passed in stays as it was.
+
+```ts twoslash
 import * as t from 'neotraverse';
 
 const apiPayload = {
@@ -34,7 +36,7 @@ const safe = t.deleteWhere(apiPayload, (_, x) => x === 'secret' || x === 'hunter
 
 `t.pruneDeep(obj, maxDepth)` swaps everything deeper than `maxDepth` for a placeholder (`null` by default). Unlike the `maxDepth` **option**, this doesn't throw. It replaces the deep parts and carries on.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const deep = { a: { b: { c: { d: 1 } } } };
@@ -50,7 +52,7 @@ t.pruneDeep(deep, 2);
 
 `t.toJSON(obj)` walks the object and then calls `JSON.stringify`. Circular references become `null`, so it doesn't throw like `JSON.stringify` does. You can change that with the `cycle` option.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const graph: any = { name: 'root' };
@@ -74,7 +76,7 @@ const snapshot = t.freeze(t.clone(liveConfig));
 
 `t.diff(a, b)` tells you what changed between two objects, as JSON Patch operations (the `add`, `remove` and `replace` part of RFC 6902). `t.patch(obj, ops)` applies them. Neither works on circular objects.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const v1 = { title: 'Hi', items: [1, 2] };

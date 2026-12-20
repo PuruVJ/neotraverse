@@ -6,7 +6,7 @@ summary: Other ways to walk an object. Level by level, skipping parts, grouping 
 
 `forEach` and `map` go depth-first. These functions walk in other ways, or walk for a specific job.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 ```
 
@@ -20,7 +20,7 @@ import * as t from 'neotraverse';
 
 The order is different from depth-first, so don't trust `isFirst` and `isLast` to match the sibling order here.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const obj = { a: { b: 1 }, c: 2 };
@@ -49,7 +49,7 @@ t.forEach(tree, (ctx, v) => {
 
 `t.groupBy(obj, fn)` walks once and puts every value in a bucket, keyed by what `fn` returns. You get a `Map<PropertyKey, any[]>`. It visits the root too, so check `ctx.isLeaf` or `typeof` to keep the root out of your real buckets.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const obj = { a: 1, b: 2, c: 3 };
@@ -66,7 +66,7 @@ buckets.get('even'); // [2]
 
 What about arrays? By default (`array: 'replace'`) the array from `source` wins, length and all. Pass `{ array: 'concat' }` to add them on the end.
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const target = { a: { x: 1 }, arr: [1, 2] };
@@ -81,7 +81,7 @@ t.merge(target, source);
 
 `t.dereference(doc)` fills in every local `$ref` (like `{ "$ref": "#/definitions/Foo" }`) in a JSON Schema or OpenAPI file. It works on a copy. Refs to outside URLs are left alone (`localOnly` is `true` by default).
 
-```ts
+```ts twoslash
 import * as t from 'neotraverse';
 
 const doc = {
