@@ -5,6 +5,7 @@
 	// runtime, so the `keep` marks are seen in time (inside DocsShell they are found too late).
 	import { Sidebar } from '@ogygia/content' with { wake: 'load', keep: 'og-sidebar' };
 	import { ShellBar } from '@ogygia/content' with { wake: 'load', keep: 'og-shell-bar' };
+	import TypeHover from '$lib/components/TypeHover.svelte' with { wake: 'idle' };
 	import displayFont from '$lib/fonts/archivo-display.woff2?url';
 	import '@ogygia/content/theme.css';
 	import '@ogygia/content/shell.css';
@@ -46,5 +47,6 @@
 		{/snippet}
 		{@render children()}
 		<SiteFooter />
+		<TypeHover />
 	</DocsShell>
 {/if}

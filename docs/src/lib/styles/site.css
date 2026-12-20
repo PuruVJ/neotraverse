@@ -1020,6 +1020,8 @@ a {
 	--twoslash-matched-color: var(--gold-ink);
 	--twoslash-cursor-color: var(--gold);
 }
-.twoslash .twoslash-popup-container {
-	border-radius: 0;
+/* the popup inside the code is cut off by the code box's scrolling, so it stays hidden: the
+   TypeHover island shows a copy of it on top of the page instead */
+.twoslash .twoslash-hover .twoslash-popup-container {
+	display: none !important;
 }
