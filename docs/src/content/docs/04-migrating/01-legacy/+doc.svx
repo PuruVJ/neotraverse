@@ -1,26 +1,10 @@
 ---
 title: Legacy / Classic API
 redirect_from: legacy
+summary: neotraverse/legacy works exactly like the original traverse, this and all. Swap one import and your code keeps working.
 ---
 
-This is the original `traverse`-compatible API, a **drop-in replacement** for [`traverse`](https://github.com/ljharb/js-traverse). The traversal context is the callback's `this` binding (rather than a `ctx` argument). It ships as one build:
-
-- **`neotraverse/legacy`:** a CJS + ESM build targeting **ES2015**, the one-line swap for users of the original `traverse`.
-
-::: tip Building something new?
-See [**Differences from traverse**](/guide/vs-traverse) for a full comparison. For new code, prefer the [**functional API**](/guide/introduction) (the default `neotraverse` export), the same engine, but tree-shakeable, with a `ctx` argument, query / iteration / async helpers, `Map`/`Set` clone, and the fastest path operations. This page documents the stable classic API, which stays a faithful `traverse` drop-in.
-:::
-
-## Install
-
-```sh
-npm install neotraverse
-npm uninstall traverse @types/traverse   # types are built in now
-```
-
-## Quick start
-
-The callback's `this` is the [context](#context):
+`neotraverse/legacy` works exactly like the original [`traverse`](https://github.com/ljharb/js-traverse). The callback gets its context as `this`, not as a `ctx` argument. If you're coming from `traverse`, change one import and you're done.
 
 ```ts
 import traverse from 'neotraverse/legacy';
@@ -33,29 +17,42 @@ traverse(obj).forEach(function (x) {
 // → { a: 10, b: 20, c: [30, 40] }
 ```
 
-For CommonJS / older runtimes, require the same build (identical API):
+It's one build, CJS and ESM, targeting **ES2015**.
+
+::: tip Building something new?
+Use the [functions](/guide/introduction) in the default `neotraverse` import. You get tree-shaking, a `ctx` argument, search, iteration and async helpers, `Map`/`Set` cloning, and the fastest path lookups. [neotraverse vs traverse](/guide/vs-traverse) has the full comparison. This page covers the old API, which stays a faithful copy of `traverse`.
+:::
+
+## Install
+
+```sh
+npm install neotraverse
+npm uninstall traverse @types/traverse   # types are built in now
+```
+
+For CommonJS or older runtimes, `require` the same build. The API is the same:
 
 ```js
 const traverse = require('neotraverse/legacy');
 ```
 
-## Build & browser support
+## Which browsers?
 
-| Build      | Import               | Module    | Target | Browsers                                      |
-| ---------- | -------------------- | --------- | ------ | --------------------------------------------- |
-| **legacy** | `neotraverse/legacy` | CJS + ESM | ES2015 | Chrome 51+, Firefox 54+, Safari 10+, Edge 15+ |
+| Build  | Import               | Module    | Target | Browsers                                      |
+| ------ | -------------------- | --------- | ------ | --------------------------------------------- |
+| legacy | `neotraverse/legacy` | CJS + ESM | ES2015 | Chrome 51+, Firefox 54+, Safari 10+, Edge 15+ |
 
-::: warning Breaking change in 1.0
-The legacy build now targets **ES2015** instead of ES5 (it is built with rolldown/oxc, whose floor is ES2015). It remains a CJS + ESM drop-in for `traverse`; only environments that required literal ES5 output, e.g. IE11, are no longer supported by the prebuilt bundle.
+::: warning Changed in 1.0
+The legacy build targets **ES2015** now, not ES5. It's built with rolldown/oxc, and ES2015 is as low as they go. It's still a CJS and ESM drop-in for `traverse`. Only places that need real ES5 output, like IE11, can't use the prebuilt bundle anymore.
 :::
 
-## Security
+## Why legacy doesn't get the security work {#security}
 
-::: warning Hardening lives in the functional API
-The legacy build stays behaviour-compatible with the original `traverse`, so it intentionally does **not** carry the 1.0 security hardening (or the performance work). If you run on **untrusted data**, use the default [`neotraverse`](/guide/introduction) functional API, which refuses prototype-polluting keys, keeps the real prototype on `clone` / `map` of hostile JSON, and bounds recursion with `maxDepth`.
-:::
+People use `neotraverse/legacy` because they want it to do exactly what `traverse` does, even the weird parts. If I put the 1.0 security fixes in, it would change which keys get copied, when it throws, and in what order it walks. Then somebody's app breaks because they updated a library that promised it wouldn't. The same goes for the speed work.
 
-Read the full audit story in the [**1.0 release post**](https://puruvj.dev/blog/neotraverse-1-0).
+So legacy stays the way it is. It has some basic `__proto__` checks, but not the fixes from the 1.0 audit. The new work goes into the functions. If you're handling data you don't trust, please use the default [`neotraverse`](/guide/introduction) functions. They refuse keys that pollute the prototype, keep the real prototype when you `clone` or `map` hostile JSON, and stop at `maxDepth`.
+
+The full story of the audit is in the [1.0 release post](https://puruvj.dev/blog/neotraverse-1-0).
 
 ## Options
 
@@ -66,76 +63,76 @@ traverse(obj, {
 });
 ```
 
-> Hardening options like `maxDepth` and the async-only `signal` option live on the default [`neotraverse`](/concepts/options) functional API.
+The newer options, like `signal` for async walks, are only on the default [`neotraverse`](/concepts/options) functions.
 
 ## Methods
 
-Each method that takes an `fn` runs with the [context](#context) on `this`.
+Every method that takes an `fn` calls it with the [context](#context) as `this`.
 
 ### `.map(fn)`
 
-Run `fn` for each node and return a **new** object with the results. Update nodes in the result with `this.update(value)`.
+Runs `fn` on every value and gives you back a **new** object. Call `this.update(value)` to change a value in the copy.
 
 ### `.forEach(fn)`
 
-Like `.map()`, but `update()` mutates the object **in place**.
+Like `.map()`, but `update()` changes the object **in place**.
 
 ### `.reduce(fn, acc)`
 
-A [left-fold](<https://en.wikipedia.org/wiki/Fold_(higher-order_function)>) over every node. If `acc` is omitted, it starts as the root object and the root node is skipped.
+Goes through every value and builds up one result (a [left fold](<https://en.wikipedia.org/wiki/Fold_(higher-order_function)>)). If you leave out `acc`, it starts as the root object and the root is skipped.
 
 ### `.paths()`
 
-Return an array of every non-cyclic path (each path an array of keys).
+Gives you every path that isn't circular, each one an array of keys.
 
 ### `.nodes()`
 
-Return an array of every node.
+Gives you every value.
 
 ### `.clone()`
 
-Create a deep clone. Handles circular references and `Date`/`RegExp`/`Error`/typed arrays. For prototype-pollution-safe cloning of untrusted data, use the default `neotraverse` functional API.
+Makes a deep copy. It handles circular references, `Date`, `RegExp`, `Error` and typed arrays. To clone untrusted data safely, use `clone` from the default `neotraverse` import.
 
 ### `.get(path)` · `.set(path, value)` · `.has(path)`
 
-Read / write / test the element at an array `path`.
+Reads, writes or checks the value at an array `path`.
 
-> The query / iteration / async helpers (`find`, `filter`, `for…of`, `forEachAsync`, …) and `Map`/`Set` cloning live in the default [`neotraverse`](/api/core) functional API.
+The search, iteration and async helpers (`find`, `filter`, `for…of`, `forEachAsync`, …) and `Map`/`Set` cloning are only in the default [`neotraverse`](/api/core) functions.
 
-## Context
+## Context {#context}
 
-Every callback runs with the context bound to `this`:
+Every callback gets the context as `this`:
 
-| Property                             | Description                                                             |
+| Property                             | What it is                                                              |
 | ------------------------------------ | ----------------------------------------------------------------------- |
-| `this.node`                          | The present node.                                                       |
-| `this.path`                          | Array of keys from the root to the present node.                        |
-| `this.parent` / `this.parents`       | The parent context / all ancestor contexts.                             |
-| `this.key`                           | The key of the present node in its parent (`undefined` at the root).    |
-| `this.isRoot` / `this.notRoot`       | Whether the node is the root.                                           |
-| `this.isLeaf` / `this.notLeaf`       | Whether the node has no children.                                       |
-| `this.isFirst` / `this.isLast`       | Whether the node is the first / last sibling.                           |
-| `this.level`                         | Depth of the node within the traversal.                                 |
-| `this.circular`                      | The ancestor context this node is a cycle back to, if any.              |
-| `this.update(value, stopHere?)`      | Set a new value for the node. Stops descending when `stopHere` is true. |
-| `this.remove(stopHere?)`             | Remove from the output (spliced from arrays, deleted otherwise).        |
-| `this.delete(stopHere?)`             | `delete` from the parent (even on arrays).                              |
-| `this.keys`                          | The node's keys, assign in `before()` to traverse in a custom order.    |
-| `this.before(fn)` / `this.after(fn)` | Run before / after all children are traversed.                          |
-| `this.pre(fn)` / `this.post(fn)`     | Run before / after **each** child is traversed.                         |
-| `this.stop()`                        | Stop the entire traversal.                                              |
-| `this.block()`                       | Don't descend into the current node's children.                         |
+| `this.node`                          | The value you're on right now.                                          |
+| `this.path`                          | The keys from the root down to this value.                              |
+| `this.parent` / `this.parents`       | The parent's context / every ancestor's context.                        |
+| `this.key`                           | This value's key in its parent (`undefined` at the root).               |
+| `this.isRoot` / `this.notRoot`       | Whether this is the root.                                               |
+| `this.isLeaf` / `this.notLeaf`       | Whether this value has no children.                                     |
+| `this.isFirst` / `this.isLast`       | Whether this is the first / last sibling.                               |
+| `this.level`                         | How deep you are.                                                       |
+| `this.circular`                      | If this value points back to an ancestor, that ancestor's context.      |
+| `this.update(value, stopHere?)`      | Swap in a new value. If `stopHere` is true, don't go inside it.         |
+| `this.remove(stopHere?)`             | Take it out (spliced out of arrays, deleted from objects).              |
+| `this.delete(stopHere?)`             | `delete` it from the parent (even on arrays).                           |
+| `this.keys`                          | This value's keys. Set it in `before()` to walk them in your own order. |
+| `this.before(fn)` / `this.after(fn)` | Run before / after all the children are walked.                         |
+| `this.pre(fn)` / `this.post(fn)`     | Run before / after **each** child is walked.                            |
+| `this.stop()`                        | Stop the whole walk.                                                    |
+| `this.block()`                       | Don't go into this value's children.                                    |
 
-## Migrating from `traverse`
+## Coming from `traverse`
 
-Swap the import, that's the whole migration:
+Change the import. That's the whole migration:
 
 ```diff
 -import traverse from 'traverse';
 +import traverse from 'neotraverse/legacy';
 ```
 
-See the [**Migration guide**](/migrating/migration) for the full `traverse → neotraverse/legacy → neotraverse` path.
+The [migration guide](/migrating/migration) goes all the way from `traverse` to `neotraverse/legacy` to the `neotraverse` functions.
 
 ## License
 

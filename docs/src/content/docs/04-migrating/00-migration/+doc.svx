@@ -1,12 +1,13 @@
 ---
 title: Migration guide
 redirect_from: migration
+summary: Coming from traverse? Change one import and you're done. Then, when you have time, move to the functions.
 ---
 
-neotraverse is a **drop-in replacement** for [`traverse`](https://github.com/ljharb/js-traverse). You can adopt it in two steps and stop there, or take one more step to the faster, ergonomic **functional API** (the default `neotraverse` export).
+Coming from [`traverse`](https://github.com/ljharb/js-traverse)? You can switch in two small steps and stop there. If you want it faster and smaller, there's a third step: moving to the functions in the default `neotraverse` import.
 
-::: info Overview first?
-For a scannable comparison (same vs different, functional-only helpers, which entry to pick), read [**Differences from traverse**](/guide/vs-traverse) in Getting started.
+::: info Want the big picture first?
+[neotraverse vs traverse](/guide/vs-traverse) has the side-by-side: what's the same, what's new, and which import to pick.
 :::
 
 ## Step 1: install
@@ -16,9 +17,9 @@ npm install neotraverse
 npm uninstall traverse @types/traverse   # types are built in now
 ```
 
-## Step 2: swap the import (zero code changes)
+## Step 2: change the import
 
-The legacy build keeps the exact `traverse` API (`this`-bound callbacks):
+The legacy build has the exact `traverse` API, `this` and all:
 
 ```diff
 -import traverse from 'traverse';
@@ -29,13 +30,13 @@ The legacy build keeps the exact `traverse` API (`this`-bound callbacks):
  });
 ```
 
-That's it. Same behaviour and zero-dependency. Full reference for this classic `this`-bound API: [**Legacy / Classic API**](/migrating/legacy).
+That's it. Same behaviour, zero dependencies. Everything about this API is on [the legacy API page](/migrating/legacy).
 
-## Step 3 (optional): go functional
+## Step 3 (optional): move to the functions
 
-The functional API (the default `neotraverse` export) replaces the `this`-bound context with explicit helpers and arguments, nicer with arrow functions and TypeScript, tree-shakeable, and the fastest entry for path operations.
+The default `neotraverse` import gives you `ctx` as an argument, not `this`. That's nicer with arrow functions and TypeScript, it's tree-shakeable, and it's the fastest way to do path lookups.
 
-### The same task, three ways
+### The same thing, three ways
 
 ::: code-group
 
@@ -56,44 +57,44 @@ traverse(obj).forEach(function (x) {
 });
 ```
 
-```js [neotraverse (functional)]
+```js [neotraverse (functions)]
 import { map } from 'neotraverse';
 
-// explicit ctx argument (great with arrow functions)
-const result = map(obj, (value, ctx) => {
-  if (typeof value === 'number') ctx.update(value * 10);
+// ctx comes first, the value second (great with arrow functions)
+const result = map(obj, (ctx, x) => {
+  if (typeof x === 'number') ctx.update(x * 10);
 });
 ```
 
 :::
 
-The only change between the drop-in and functional styles is **how you reach the context**:
+The only real change is **how you get to the context**:
 
-| Concept       | `traverse` / `neotraverse/legacy` | `neotraverse` (functional) |
-| ------------- | --------------------------------- | -------------------------- |
-| Callback      | `function (x) { … }`              | `(value, ctx) => { … }`    |
-| Current value | `x` (and `this.node`)             | `value` (and `ctx.node`)   |
-| Update a node | `this.update(v)`                  | `ctx.update(v)`            |
-| Is a leaf?    | `this.isLeaf`                     | `ctx.isLeaf`               |
-| Path          | `this.path`                       | `ctx.path`                 |
+| What          | `traverse` / `neotraverse/legacy` | `neotraverse` (functions) |
+| ------------- | --------------------------------- | ------------------------- |
+| Callback      | `function (x) { … }`              | `(ctx, x) => { … }`       |
+| Current value | `x` (and `this.node`)             | `x` (and `ctx.node`)      |
+| Change it     | `this.update(v)`                  | `ctx.update(v)`           |
+| Is it a leaf? | `this.isLeaf`                     | `ctx.isLeaf`              |
+| Path          | `this.path`                       | `ctx.path`                |
 
-Every context member is identical; only the way you reach it changes. See the [context reference](/concepts/context).
+Everything on the context has the same name. Only the way you reach it changes. See the [context reference](/concepts/context).
 
-::: warning Deprecated `Traverse` class
-The `Traverse` class at `neotraverse/modern` is **deprecated and will be removed in v2**. It now exposes only the legacy method set (`get`/`has`/`set`/`map`/`forEach`/`reduce`/`paths`/`nodes`/`clone`). Reach for the functional API (the default `neotraverse` export) instead.
+::: warning The `Traverse` class is going away
+The `Traverse` class at `neotraverse/modern` is **deprecated and will be removed in v2**. It only has the old set of methods now (`get`/`has`/`set`/`map`/`forEach`/`reduce`/`paths`/`nodes`/`clone`). It's still there so your code doesn't break. Move to the functions in `neotraverse` when you get some time.
 :::
 
-## Old browsers / runtimes: `neotraverse/legacy`
+## Old browsers and CommonJS
 
-For ES2015 / CommonJS environments, import the legacy build (also a drop-in for `traverse`):
+For ES2015 or CommonJS, `require` the legacy build. It's the same drop-in:
 
 ```js
 const traverse = require('neotraverse/legacy');
 ```
 
-## Bundle-time aliasing (no code changes at all)
+## Don't want to touch your code at all?
 
-Point `traverse` at `neotraverse/legacy` in your bundler and leave imports untouched, e.g. Vite:
+Point `traverse` at `neotraverse/legacy` in your bundler and leave your imports alone. With Vite:
 
 ```js
 // vite.config.js
@@ -104,12 +105,12 @@ export default {
 };
 ```
 
-## New helpers (functional API)
+## New functions
 
-These ship from the default `neotraverse` export, e.g. `import * as t from 'neotraverse'`, no `traverse` equivalent. See the [example index](/guide/introduction#example-index) and [types & traversal](/concepts/types).
+The default `neotraverse` import has a lot that `traverse` never had: string paths, search, diff and patch, async walks and more. Use `import * as t from 'neotraverse'` or named imports. Have a look at the [example list](/guide/introduction#example-index) and the [types page](/concepts/types).
 
-## What you gain
+## What you get
 
-- 🛡️ [Prototype-pollution & injection safety](/concepts/security) on untrusted input.
-- ⚡ [~5× the throughput](/reference/benchmarks) and **~6× less allocation** with the functional API (up to ~10× / ~11×); ~3× speed and ~2× memory on the drop-in build.
-- 🤌 Zero dependencies, types included, ESM-first.
+- [Protection from prototype pollution](/concepts/security) on untrusted input.
+- With the functions, [about 5× faster](/reference/benchmarks) and about 6× less memory (up to about 10× and 11×). With the legacy drop-in, about 3× faster and 2× less memory.
+- Zero dependencies, types included, ESM first.

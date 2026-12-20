@@ -1,38 +1,45 @@
 ---
 title: The context object
 redirect_from: guide/context
+summary: Every callback gets a ctx. It tells you where you are in the object and lets you change, remove or skip things.
 ---
 
-Every callback receives a context (`ctx` argument):
+Every callback gets `ctx` as its first argument. It tells you where you are (the path, the key, the parent) and it's how you change things (`update`, `remove`, `block`).
 
-| Property                          | Description                                                                   |
-| --------------------------------- | ----------------------------------------------------------------------------- |
-| `node`                            | The present node.                                                             |
-| `path`                            | Array of keys from the root to the present node.                              |
-| `parent` / `parents`              | The parent context / all ancestor contexts.                                   |
-| `key`                             | The key of the present node in its parent (`undefined` at the root).          |
-| `isRoot` / `notRoot`              | Whether the node is the root.                                                 |
-| `isLeaf` / `notLeaf`              | Whether the node has no children.                                             |
-| `isFirst` / `isLast`              | Whether the node is the first / last sibling (stale in the current callback). |
-| `level`                           | Depth of the node within the traversal.                                       |
-| `circular`                        | The ancestor context this node is a cycle back to, if any.                    |
-| `update(value, stopHere?)`        | Set a new value for the node. Stops descending when `stopHere` is true.       |
-| `remove(stopHere?)`               | Remove from the output (spliced from arrays, deleted otherwise).              |
-| `delete(stopHere?)`               | `delete` from the parent (even on arrays).                                    |
-| `keys`                            | The node's keys, assign in `before()` to traverse in a custom order.          |
-| `before(fn)` / `after(fn)`        | Run before / after all children are traversed.                                |
-| `pre(fn)` / `post(fn)`            | Run before / after **each** child is traversed.                               |
-| `stop()`                          | Stop the entire traversal.                                                    |
-| `block()`                         | Don't descend into the current node's children.                               |
-| `nextSibling()` / `prevSibling()` | Lightweight sibling context (path snapshot). See below.                       |
+```ts
+import * as t from 'neotraverse';
 
-Import as `import * as t from 'neotraverse'`. API methods that take callbacks receive this [context](/concepts/context).
+t.forEach({ a: 1, b: { c: 2 } }, (ctx, x) => {
+  if (ctx.isLeaf) ctx.update(x * 2);
+});
+```
 
-## Skip a subtree with `block` {#context-block}
+Here's everything on it:
 
-`ctx.block()` prevents visiting descendants of the current node. Equivalent to using [`t.skipWhere`](/api/walk#skipWhere) in a callback.
+| Property                          | What it is                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `node`                            | The value you're on right now.                                                   |
+| `path`                            | The keys from the root down to this value.                                       |
+| `parent` / `parents`              | The parent's context / every ancestor's context.                                 |
+| `key`                             | This value's key in its parent (`undefined` at the root).                        |
+| `isRoot` / `notRoot`              | Whether this is the root.                                                        |
+| `isLeaf` / `notLeaf`              | Whether this value has no children.                                              |
+| `isFirst` / `isLast`              | Whether this is the first / last sibling (can be out of date inside the callback). |
+| `level`                           | How deep you are.                                                                |
+| `circular`                        | If this value points back to an ancestor, that ancestor's context.               |
+| `update(value, stopHere?)`        | Swap in a new value. If `stopHere` is true, don't go inside it.                  |
+| `remove(stopHere?)`               | Take it out (spliced out of arrays, deleted from objects).                       |
+| `delete(stopHere?)`               | `delete` it from the parent (even on arrays, so it leaves a hole).               |
+| `keys`                            | This value's keys. Set it in `before()` to walk them in your own order.          |
+| `before(fn)` / `after(fn)`        | Run before / after all the children are walked.                                  |
+| `pre(fn)` / `post(fn)`            | Run before / after **each** child is walked.                                     |
+| `stop()`                          | Stop the whole walk.                                                             |
+| `block()`                         | Don't go into this value's children.                                             |
+| `nextSibling()` / `prevSibling()` | A small context for the sibling next to you. See below.                          |
 
-### Example
+## Skip part of the tree with `block` {#context-block}
+
+`ctx.block()` stops the walk from going inside the current value. It does the same as [`t.skipWhere`](/api/walk#skipWhere), but inline.
 
 ```ts
 import * as t from 'neotraverse';
@@ -41,14 +48,12 @@ t.forEach(config, (ctx) => {
   if (ctx.key === 'skipMe') ctx.block();
   if (typeof ctx.node === 'number') ctx.update(ctx.node * 2);
 });
-// nodes under `skipMe` are not visited or updated
+// nothing under `skipMe` is visited or updated
 ```
 
 ## Circular references {#context-circular}
 
-When a node equals an ancestor, `ctx.circular` points at that ancestor and the walker does not descend further.
-
-### Example
+What if an object contains itself? When a value is the same as one of its ancestors, `ctx.circular` points at that ancestor, and the walk doesn't go inside it again. So it never loops forever.
 
 ```ts
 import * as t from 'neotraverse';
@@ -62,13 +67,11 @@ const scrubbed = t.map(obj, (ctx) => {
 // → { a: 1, b: 2, c: [ 3, 4 ] }
 ```
 
-See also [Structural → toJSON](/api/structural#toJSON) for logging cyclic graphs.
+If you only want to log one of these, [`toJSON`](/api/structural#toJSON) is easier.
 
-## Sibling helpers: `nextSibling` · `prevSibling` {#context-siblings}
+## Looking at your siblings {#context-siblings}
 
-Return a lightweight sibling context (path snapshot only, not a full re-walk). Reads live `parent.keys`; unlike `isFirst` / `isLast`, safe when you need the adjacent key's node.
-
-### Example
+`nextSibling()` and `prevSibling()` give you a small context for the value right next to you. They don't walk anything again, they read the parent's current keys. So unlike `isFirst` and `isLast`, you can trust them when you need the value next door.
 
 ```ts
 import * as t from 'neotraverse';

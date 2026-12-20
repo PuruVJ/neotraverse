@@ -53,101 +53,237 @@ The "used in production" band on the home page: headline, the download counter, 
 	}
 </script>
 
-<section class="nt-used-by" aria-labelledby="used-by-heading">
-	<div class="nt-used-by__band">
-		<p class="nt-used-by__eyebrow">Used in production</p>
-		<h2 id="used-by-heading" class="nt-used-by__title">Trusted by {headlineNames}, and more</h2>
-		<p class="nt-used-by__lead">
-			Each link points to a verified direct <code>neotraverse</code> entry in
-			<code>package.json</code>.
-		</p>
-
-		<NpmDownloads variant="band" />
-
-		<ul class="nt-used-by__stats" aria-label="Adoption summary">
-			<li class="nt-used-by__stat">
-				<span class="nt-used-by__stat-value">{usedBy.summary.directNpmDependents}</span>
-				<span class="nt-used-by__stat-label">direct npm dependents</span>
-			</li>
-			<li class="nt-used-by__stat-divider" aria-hidden="true">·</li>
-			<li class="nt-used-by__stat">
-				<span class="nt-used-by__stat-value">{usedBy.summary.totalRepos}+</span>
-				<span class="nt-used-by__stat-label">GitHub repos</span>
-			</li>
-		</ul>
+<section class="used" aria-labelledby="used-by-heading">
+	<div class="top">
+		<div class="intro">
+			<p class="label">used in production</p>
+			<h2 id="used-by-heading">Used by {headlineNames}, and more</h2>
+			<p>Every name here links to a real <code>neotraverse</code> line in that project's <code>package.json</code>.</p>
+		</div>
+		<div class="count">
+			<NpmDownloads variant="band" />
+			<p class="stats">
+				<span><b>{usedBy.summary.directNpmDependents}</b> packages on npm use it directly</span>
+				<span><b>{usedBy.summary.totalRepos}+</b> repos on GitHub</span>
+			</p>
+		</div>
 	</div>
 
 	{#if withLogo.length}
-		<div class="nt-used-by__marquee" role="region" aria-label="Projects using neotraverse">
-			<div class="nt-used-by__marquee-viewport">
-				<div class="nt-used-by__marquee-track">
-					{#each marqueeItems as c, i (`${c.repo}-${i}`)}
-						<a
-							class="nt-used-by__logo-link"
-							href={c.evidenceUrl}
-							target="_blank"
-							rel="noreferrer"
-							aria-label={cardLabel(c)}
-							aria-hidden={i >= withLogo.length ? 'true' : undefined}
-							tabindex={i >= withLogo.length ? -1 : undefined}
-						>
-							<span class="nt-used-by__logo-cell">
-								<img
-									class="nt-used-by__logo"
-									src={logoSrc(c)}
-									alt=""
-									width="120"
-									height="32"
-									loading="lazy"
-									decoding="async"
-								/>
-								<span class="nt-used-by__logo-label">{logoLabel(c)}</span>
-							</span>
-						</a>
-					{/each}
-				</div>
+		<div class="marquee" role="region" aria-label="Projects using neotraverse">
+			<div class="track">
+				{#each marqueeItems as c, i (`${c.repo}-${i}`)}
+					<a
+						href={c.evidenceUrl}
+						target="_blank"
+						rel="noreferrer"
+						aria-label={cardLabel(c)}
+						aria-hidden={i >= withLogo.length ? 'true' : undefined}
+						tabindex={i >= withLogo.length ? -1 : undefined}
+					>
+						<img src={logoSrc(c)} alt="" width="120" height="32" loading="lazy" decoding="async" />
+						<span>{logoLabel(c)}</span>
+					</a>
+				{/each}
 			</div>
 		</div>
 	{/if}
 
-	<div class="nt-used-by__band nt-used-by__band--after-marquee">
+	<div class="bottom">
 		{#if textOnly.length}
-			<p class="nt-used-by__also">
-				Also used by
-				{#each textOnly as c, idx (c.repo)}<a
-						class="nt-used-by__text-link"
-						href={c.evidenceUrl}
-						target="_blank"
-						rel="noreferrer"
-						title={cardLabel(c)}
-						>{c.company}{#if c.product !== c.company}&nbsp;({c.product}){/if}</a
-					>{#if idx < textOnly.length - 1}<span class="nt-used-by__also-sep">{" · "}</span>{/if}{/each}
-			</p>
-		{/if}
-
-		<div class="nt-used-by__npm-section" aria-labelledby="npm-dependents-heading">
-			<h3 id="npm-dependents-heading" class="nt-used-by__npm-title">Direct npm dependents</h3>
-			<p class="nt-used-by__npm-lead">
-				{npmDependents.directCount} direct dependents on npm (last manual audit,
-				{npmDependents.lastReviewed}).
-			</p>
-			<div class="nt-used-by__npm-panel">
-				<ul class="nt-used-by__npm-list">
-					{#each npmDependents.packages as pkg (pkg.name)}
-						<li><a href={pkg.npmUrl} target="_blank" rel="noreferrer">{pkg.name}</a></li>
-					{/each}
-				</ul>
+			<div>
+				<p class="label">also used by</p>
+				<p class="also">
+					{#each textOnly as c, idx (c.repo)}<a href={c.evidenceUrl} target="_blank" rel="noreferrer" title={cardLabel(c)}
+							>{c.company}{#if c.product !== c.company}&nbsp;({c.product}){/if}</a
+						>{#if idx < textOnly.length - 1}{' · '}{/if}{/each}
+				</p>
 			</div>
+		{/if}
+		<div>
+			<p class="label">direct npm dependents · checked {npmDependents.lastReviewed}</p>
+			<ul class="deps">
+				{#each npmDependents.packages as pkg (pkg.name)}
+					<li><a href={pkg.npmUrl} target="_blank" rel="noreferrer">{pkg.name}</a></li>
+				{/each}
+			</ul>
+			<p class="more">
+				<a href={usedBy.moreUrl} target="_blank" rel="noreferrer">browse on GitHub ↗</a>
+				<a href="https://www.npmjs.com/package/neotraverse?activeTab=dependents" target="_blank" rel="noreferrer"
+					>all npm dependents ↗</a
+				>
+			</p>
 		</div>
-
-		<p class="nt-used-by__more">
-			<a href={usedBy.moreUrl} target="_blank" rel="noreferrer">Browse on GitHub</a>
-			<span aria-hidden="true">·</span>
-			<a
-				href="https://www.npmjs.com/package/neotraverse?activeTab=dependents"
-				target="_blank"
-				rel="noreferrer">All npm dependents</a
-			>
-		</p>
 	</div>
 </section>
+
+<style>
+	.used {
+		border-bottom: 1px solid var(--rule);
+	}
+	.label {
+		margin: 0;
+	}
+	.top {
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+		border-bottom: 1px solid var(--rule);
+	}
+	.top > div {
+		padding: 26px var(--pad, 28px) 30px;
+	}
+	.count {
+		border-left: 1px solid var(--rule);
+	}
+	h2 {
+		font: 700 clamp(28px, 2.6vw, 36px) / 1.02 var(--display);
+		font-stretch: 70%;
+		letter-spacing: -0.01em;
+		margin: 14px 0 10px;
+	}
+	.intro p:not(.label) {
+		color: var(--ink-2);
+		margin: 0;
+		max-width: 480px;
+	}
+	code {
+		font: 500 0.86em var(--mono);
+		background: var(--paper-2);
+		padding: 1px 5px;
+		border: 1px solid var(--hair);
+	}
+	.count :global(.nt-downloads--band) {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.count :global(.nt-downloads__count) {
+		font: 800 clamp(44px, 5vw, 72px) / 0.95 var(--display);
+		font-stretch: 70%;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+	.count :global(.nt-downloads__label) {
+		font: 12px var(--mono);
+		color: var(--ink-3);
+		margin-top: 8px;
+	}
+	.stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 22px;
+		margin: 18px 0 0;
+		color: var(--ink-2);
+		font-size: 15px;
+	}
+	.stats b {
+		color: var(--ink);
+	}
+
+	.marquee {
+		overflow: hidden;
+		border-bottom: 1px solid var(--rule);
+		mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	}
+	.track {
+		display: flex;
+		width: max-content;
+		animation: slide 60s linear infinite;
+	}
+	.marquee:hover .track {
+		animation-play-state: paused;
+	}
+	.track a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		padding: 20px 30px;
+		border-right: 1px solid var(--hair);
+		color: var(--ink-3);
+		text-decoration: none;
+		font: 12px var(--mono);
+	}
+	.track a:hover {
+		color: var(--ink);
+		background: var(--paper-2);
+	}
+	.track img {
+		height: 28px;
+		width: auto;
+		max-width: 120px;
+		object-fit: contain;
+	}
+	:global(:root[data-theme='dark']) .track img {
+		filter: brightness(1.6);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .track img {
+			filter: brightness(1.6);
+		}
+	}
+	@keyframes slide {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.track {
+			animation: none;
+		}
+		.marquee {
+			overflow-x: auto;
+		}
+	}
+
+	.bottom {
+		display: grid;
+		grid-template-columns: 1fr 1.3fr;
+	}
+	.bottom > div {
+		padding: 26px var(--pad, 28px) 30px;
+		min-width: 0;
+	}
+	.bottom > div + div {
+		border-left: 1px solid var(--rule);
+	}
+	.also {
+		margin: 12px 0 0;
+		color: var(--ink-3);
+		line-height: 1.8;
+	}
+	.bottom a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-color: var(--hair);
+		text-underline-offset: 4px;
+	}
+	.bottom a:hover {
+		text-decoration-color: var(--gold);
+	}
+	.deps {
+		list-style: none;
+		padding: 0;
+		margin: 12px 0 0;
+		columns: 3 180px;
+		column-gap: 20px;
+		font: 13px/1.9 var(--mono);
+	}
+	.more {
+		display: flex;
+		gap: 20px;
+		margin: 16px 0 0;
+		font: 13px var(--mono);
+	}
+	@media (max-width: 900px) {
+		.top,
+		.bottom {
+			grid-template-columns: 1fr;
+		}
+		.count,
+		.bottom > div + div {
+			border-left: 0;
+			border-top: 1px solid var(--rule);
+		}
+	}
+</style>

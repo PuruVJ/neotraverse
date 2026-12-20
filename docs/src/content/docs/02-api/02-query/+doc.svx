@@ -1,15 +1,18 @@
 ---
 title: Queries
 redirect_from: guide/api/query
+summary: find, filter, some, every and reduce, like the array ones, but over every value in the whole object.
 ---
 
-Import as `import * as t from 'neotraverse'`.
+These work like the array methods you already know. The difference is they look at every value in the whole object, however deep it is.
+
+```ts
+import * as t from 'neotraverse';
+```
 
 ## find · filter · some · every {#find}
 
-`t.find`, `t.filter`, `t.some`, and `t.every` search over every node (root included). `find`/`some` stop at the first match; `every` stops at the first failure.
-
-### Example
+`t.find`, `t.filter`, `t.some` and `t.every` check every value, the root included. The ones that can stop early do. `find` and `some` stop at the first match, and `every` stops at the first miss.
 
 ```ts
 import * as t from 'neotraverse';
@@ -22,7 +25,7 @@ t.some(tree, (ctx, x) => x > 2); // true
 t.every(tree, (ctx, x) => typeof x !== 'string'); // true
 ```
 
-### Example: collect leaf nodes
+### Getting every leaf
 
 ```ts
 import * as t from 'neotraverse';
@@ -33,9 +36,9 @@ const leaves = t.filter({ a: [1, 2, 3], b: 4, d: { e: [7, 8], f: 9 } }, (ctx) =>
 
 ## reduce {#reduce}
 
-`t.reduce(obj, fn, init?, options?)` folds over every node. See [Core → reduce](/api/core#reduce) for seedless behaviour.
+`t.reduce(obj, fn, init?, options?)` goes through every value and builds up one result. What happens when you leave out `init` is on [Core → reduce](/api/core#reduce).
 
-### Example: sum numbers
+### Adding up every number
 
 ```ts
 import * as t from 'neotraverse';

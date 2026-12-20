@@ -13,9 +13,9 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 
 	const ORDER: Lib[] = ['traverse', 'neotraverse legacy', 'neotraverse modern'];
 	const COLOR: Record<Lib, string> = {
-		traverse: 'var(--nt-text-3)',
-		'neotraverse legacy': 'color-mix(in oklch, var(--nt-brand-1) 62%, var(--nt-text-3))',
-		'neotraverse modern': 'var(--nt-brand-1)',
+		traverse: 'var(--ink-3)',
+		'neotraverse legacy': 'color-mix(in oklch, var(--gold) 55%, var(--ink-3))',
+		'neotraverse modern': 'var(--gold)',
 	};
 
 	// compact label: a boxed `n` mark (the neotraverse logo) + build name
@@ -141,23 +141,23 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 	margin-bottom: 1.5rem;
 }
 .bench-toggle button {
-	font-family: var(--nt-mono);
+	font-family: var(--mono);
 	font-size: 0.8rem;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	font-weight: 700;
 	padding: 0.5rem 0.9rem;
-	border: 1px solid var(--nt-border);
-	border-radius: var(--nt-radius);
-	background: var(--nt-bg-soft);
-	color: var(--nt-text-2);
+	border: 1px solid var(--rule);
+	border-radius: 0;
+	background: var(--paper-2);
+	color: var(--ink-2);
 	cursor: pointer;
 	transition: all 0.12s ease;
 }
 .bench-toggle button.on {
-	border-color: var(--nt-brand-1);
-	color: var(--nt-brand-1);
-	box-shadow: 3px 3px 0 0 color-mix(in oklch, var(--nt-brand-1) 30%, transparent);
+	border-color: var(--gold-ink);
+	color: var(--gold-ink);
+	box-shadow: 3px 3px 0 0 color-mix(in oklch, var(--gold-ink) 30%, transparent);
 }
 .bench-toggle .hint {
 	opacity: 0.6;
@@ -167,13 +167,13 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 	margin: 1.75rem 0;
 }
 .bench-op {
-	font-family: var(--nt-mono);
+	font-family: var(--mono);
 	text-transform: uppercase;
 	letter-spacing: 0.14em;
 	font-size: 0.95rem;
 	font-weight: 700;
-	color: var(--nt-brand-1);
-	border-bottom: 1px solid var(--nt-divider);
+	color: var(--gold-ink);
+	border-bottom: 1px solid var(--hair);
 	padding-bottom: 0.4rem;
 	margin: 0 0 1.1rem;
 }
@@ -182,7 +182,7 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 }
 .bench-shape {
 	font-size: 0.82rem;
-	color: var(--nt-text-3);
+	color: var(--ink-3);
 	margin-bottom: 0.45rem;
 }
 .bench-row {
@@ -195,9 +195,9 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 .bench-lib {
 	display: flex;
 	align-items: center;
-	font-family: var(--nt-mono);
+	font-family: var(--mono);
 	font-size: 0.84rem;
-	color: var(--nt-text-2);
+	color: var(--ink-2);
 	white-space: nowrap;
 }
 .logo-n {
@@ -207,14 +207,14 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 	flex: none;
 }
 .bench-row.win .bench-lib {
-	color: var(--nt-brand-1);
+	color: var(--gold-ink);
 	font-weight: 700;
 }
 .bench-track {
 	position: relative;
 	height: 16px;
-	background: var(--nt-bg-soft);
-	border: 1px solid var(--nt-divider);
+	background: var(--paper-2);
+	border: 1px solid var(--hair);
 	border-radius: 3px;
 	overflow: hidden;
 }
@@ -226,14 +226,14 @@ wakes when it scrolls into view, the rest of the page is static HTML.
 	transition: width 0.35s ease;
 }
 .bench-val {
-	font-family: var(--nt-mono);
+	font-family: var(--mono);
 	font-size: 0.84rem;
 	white-space: nowrap;
-	color: var(--nt-text-1);
+	color: var(--ink);
 	text-align: right;
 }
 .bench-x {
-	color: var(--nt-brand-1);
+	color: var(--gold-ink);
 	font-weight: 700;
 }
 

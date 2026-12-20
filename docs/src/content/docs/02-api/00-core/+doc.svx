@@ -1,15 +1,18 @@
 ---
 title: Core traversal
 redirect_from: guide/api/core
+summary: The everyday functions. Walk and change every value, fold it into one, list the paths, deep-clone, and get or set one spot.
 ---
 
-Import as `import * as t from 'neotraverse'`. Each callback receives the [context](/concepts/context).
+These are the ones you'll use most. Every callback gets the [context](/concepts/context) first and the value second.
+
+```ts
+import * as t from 'neotraverse';
+```
 
 ## map {#map}
 
-`t.map(obj, fn, options?)` runs `fn` for each node and returns a **new** object. Update nodes in the result with `ctx.update(value)`.
-
-### Example
+`t.map(obj, fn, options?)` runs `fn` on every value and gives you back a **new** object. Call `ctx.update(value)` to change a value in the copy. Your original stays as it was.
 
 ```ts
 import * as t from 'neotraverse';
@@ -22,7 +25,7 @@ const out = t.map(input, (ctx, x) => {
 // input is unchanged
 ```
 
-### Example: scrub circular references
+### Removing circular references
 
 ```ts
 import * as t from 'neotraverse';
@@ -38,9 +41,7 @@ const scrubbed = t.map(obj, (ctx) => {
 
 ## forEach {#forEach}
 
-`t.forEach(obj, fn, options?)` is like `t.map`, but `ctx.update()` mutates `obj` **in place** (returns the same reference).
-
-### Example
+`t.forEach(obj, fn, options?)` is like `t.map`, but `ctx.update()` changes `obj` **in place**. It gives you back the same object.
 
 ```ts
 import * as t from 'neotraverse';
@@ -55,21 +56,19 @@ t.forEach(obj, (ctx, x) => {
 
 ## reduce {#reduce}
 
-`t.reduce(obj, fn, init?, options?)` is a [left-fold](<https://en.wikipedia.org/wiki/Fold_(higher-order_function)>) over every node. Omit `init` to start from the root and skip the root node in the fold.
+`t.reduce(obj, fn, init?, options?)` goes through every value and builds up one result, like `Array.prototype.reduce` (a [left fold](<https://en.wikipedia.org/wiki/Fold_(higher-order_function)>)). If you leave out `init`, it starts from the root object and skips the root.
 
-See [Query → reduce](/api/query#reduce) for a seeded example.
+There's an example with a starting value on [Queries → reduce](/api/query#reduce).
 
 ## paths · nodes {#paths}
 
-`t.paths(obj, options?)` and `t.nodes(obj, options?)` return every non-cyclic path or every node.
+`t.paths(obj, options?)` gives you every path that isn't circular. `t.nodes(obj, options?)` gives you every value.
 
-For lazy alternatives, see [Iteration](/api/iteration).
+Both build a full array. If you'd rather get one at a time, see [Iteration](/api/iteration).
 
 ## clone {#clone}
 
-`t.clone(obj, options?)` deep-clones. Handles circular references, `Date`/`RegExp`/`Error`/typed arrays, and `Map`/`Set` (entries deep-cloned), and is prototype-pollution-safe. See [Types & traversal](/concepts/types).
-
-### Example
+`t.clone(obj, options?)` makes a deep copy. It handles circular references, `Date`, `RegExp`, `Error`, typed arrays, and `Map` and `Set` (with their entries deep-copied too). It's also safe against prototype pollution. See [Types](/concepts/types) for what happens to each kind of value.
 
 ```ts
 import * as t from 'neotraverse';
@@ -82,11 +81,9 @@ live.count; // 0, unchanged
 
 ## get · set · has {#get}
 
-`t.get(obj, path, options?)`, `t.set(obj, path, value, options?)`, and `t.has(obj, path, options?)` read / write / test at an array `path`. `get`/`has` only follow own properties; `set` refuses prototype-polluting keys.
+`t.get(obj, path, options?)`, `t.set(obj, path, value, options?)` and `t.has(obj, path, options?)` read, write or check one spot, using an array of keys as the path. `get` and `has` only follow the object's own properties. `set` refuses keys that would pollute the prototype.
 
-For string paths, see [Paths & metrics → getPath](/api/paths#getPath).
-
-### Example
+Want to write paths as strings? See [Paths → getPath](/api/paths#getPath).
 
 ```ts
 import * as t from 'neotraverse';

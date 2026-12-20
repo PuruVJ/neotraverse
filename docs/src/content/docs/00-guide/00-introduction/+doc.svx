@@ -1,22 +1,36 @@
 ---
 title: Introduction
 redirect_from: guide
+summary: neotraverse walks through every value inside an object and lets you read it or change it. Like lodash, but for nested objects.
 ---
 
-Traverse and transform objects by visiting every node on a recursive walk. A TypeScript rewrite of [`traverse`](https://github.com/ljharb/js-traverse) with **0 dependencies**, **prototype-pollution hardening**, and **~5× the throughput** with the functional API (up to **~10×** on core walks) and **~6× less allocation** per op.
+neotraverse goes through every value inside an object, however deep, and lets you read it or change it. It started as my TypeScript rewrite of [`traverse`](https://github.com/ljharb/js-traverse). It has zero dependencies, it's safe to use on data you don't trust, and it's about 5 times faster than `traverse` while using about 6 times less memory (up to 10 times faster on some walks).
 
-::: tip Utility-first, tree-shakeable API
-Import **only what you use** from `neotraverse` (`sideEffects: false`). Named imports like `import { forEach } from 'neotraverse'` pull in one walk; importing every function is the upper bound. See [Bundle size (brotli)](#bundle-size-brotli) below.
+```ts
+import { forEach } from 'neotraverse';
 
-**Coming from `traverse`?** See [**Differences from traverse**](/guide/vs-traverse) (drop-in vs functional) or the [**Legacy / Classic API**](/migrating/legacy) for the `this`-bound reference.
+const obj = { a: 1, b: 2, c: [3, 4] };
+
+forEach(obj, (ctx, x) => {
+  if (typeof x === 'number') ctx.update(x * 10);
+});
+// → { a: 10, b: 20, c: [30, 40] }
+```
+
+::: tip You only ship what you import
+Every feature is a plain function. If you import only `forEach`, only `forEach` ends up in your bundle. Importing everything is the most it can ever cost. See [how big is it?](#bundle-size-brotli) below.
+
+**Coming from `traverse`?** Read [neotraverse vs traverse](/guide/vs-traverse) first. If you want the old `this`-style API, that's in [the legacy API](/migrating/legacy).
 :::
 
-- 🤌 **~2 to 6 KB brotli** (tree-shaken functional API; see [bundle range](#bundle-size-brotli))
-- 🚥 Zero dependencies, no polyfills
-- 🎹 Types included: drop `@types/traverse`
-- 🛡️ Safe on untrusted input (see [Security](/concepts/security))
-- ⚡ ~5× faster and ~6× leaner than `traverse` with the functional API, up to ~10× / ~11× (see [benchmarks](/reference/benchmarks))
-- 🧰 Query helpers, lazy iteration, async traversal, `Map`/`Set` clone
+What you get:
+
+- About 2 to 6 KB with brotli, depending on what you import ([sizes below](#bundle-size-brotli))
+- Zero dependencies, no polyfills
+- Types are built in, so you can drop `@types/traverse`
+- Safe on untrusted input ([security](/concepts/security))
+- About 5 times faster and 6 times leaner than `traverse`, up to about 10 and 11 times ([benchmarks](/reference/benchmarks))
+- Search helpers, lazy iteration, async walks, and `Map`/`Set` cloning that actually works
 
 ## Install
 
@@ -25,7 +39,9 @@ npm install neotraverse
 # or: pnpm add neotraverse / bun add neotraverse / yarn add neotraverse
 ```
 
-## Quick start
+## Your first walk
+
+The rest of these docs grab everything as `t`, so it's clear where each function comes from. In your app, named imports like `import { forEach, clone } from 'neotraverse'` are the better habit.
 
 ```ts
 import * as t from 'neotraverse';
@@ -38,87 +54,89 @@ t.forEach(obj, (ctx, x) => {
 // → { a: 10, b: 20, c: [30, 40] }
 ```
 
-Named imports work too (`import { forEach, clone } from 'neotraverse'`) when you only need a few ops.
+The callback gets `ctx` first and the value second. `ctx` tells you where you are (the path, the key, the parent) and lets you change things (`update`, `remove`, `block`). It's all on the [context page](/concepts/context).
 
-## Functional API
+## Why functions and not a class?
 
-Each `t` method call is a **terminal** operation: one walk per invocation. There is no `pipe()` helper; tree-to-tree ops such as `t.map` and `t.clone` compose as plain nested calls (`t.clone(t.map(obj, cb))`).
+neotraverse used to give you a class. You'd write `new Traverse(obj).map(...)`. But you couldn't chain it. You made the class, called one method and threw it away, every time. And since all the methods lived on one class, your bundler couldn't drop the ones you didn't use.
 
-`t.reduce(obj, cb)` is **seedless**: the accumulator starts at the root and the root node is skipped. Pass an explicit initial value as the third argument for a seeded fold: `t.reduce(obj, cb, 0)`. Seedless calls cannot also pass options positionally; pass an explicit seed (for example `undefined`) if you need options.
+So in 1.0 every method became a normal function. Each call does one walk and gives you the result. There's no `pipe()` helper. If you want to do two things, nest the calls, like `t.clone(t.map(obj, cb))`.
 
-## Bundle size (brotli) {#bundle-size-brotli}
+One thing to know about `reduce`. If you don't give it a starting value, it starts from the root object and skips the root. Give it a third argument to start from that instead, like `t.reduce(obj, cb, 0)`. If you want to pass options too, you need to pass a starting value first (even `undefined`).
 
-Sizes are **brotli** after your bundler minifies and tree-shakes `neotraverse` (measured with esbuild; see [`bench/bundle-sizes.json`](https://github.com/PuruVJ/neotraverse/blob/main/packages/neotraverse/bench/bundle-sizes.json)). Reproduce with `pnpm bundle-size` in `packages/neotraverse`.
+## How big is it? {#bundle-size-brotli}
 
-| What you import                                             | Brotli (approx.)   | Notes                                                  |
-| ----------------------------------------------------------- | ------------------ | ------------------------------------------------------ |
-| **One walk terminal** (`forEach`, `map`, `find`, `size`, …) | **~2 KB**          | Same ballpark for any single DFS callback op           |
-| **Path helpers only** (`get` / `has` / `set`, or `getPath`) | **~0.3 to 0.5 KB** | No full-tree walk, keyed access / parse only           |
-| **`clone` only**                                            | **~0.9 KB**        | Deep copy without installing the walk callback surface |
-| **All functions**                                           | **~5.8 KB**        | Upper bound when you use the full toolkit              |
+These are brotli sizes after your bundler minifies and tree-shakes `neotraverse`. They're measured with esbuild and saved in [`bench/bundle-sizes.json`](https://github.com/PuruVJ/neotraverse/blob/main/packages/neotraverse/bench/bundle-sizes.json). You can run them yourself with `pnpm bundle-size` in `packages/neotraverse`.
 
-**Range: ~2 to 6 KB brotli**, floor is one traversal (`forEach`-class import), ceiling is the full function surface.
+| What you import                                        | Brotli (about)  | Notes                                     |
+| ------------------------------------------------------ | --------------- | ----------------------------------------- |
+| One walk (`forEach`, `map`, `find`, `size`, …)         | ~2 KB           | About the same for any single walk        |
+| Path helpers only (`get` / `has` / `set`, or `getPath`) | ~0.3 to 0.5 KB  | No full walk, it goes straight to the key |
+| `clone` only                                           | ~0.9 KB         | Deep copy without the walk callback code  |
+| Every function                                         | ~5.8 KB         | The most you'll ever ship                 |
 
-::: tip Always use named imports
-Pulling in every function without tree-shaking is ~5.8 KB brotli, same as “all functions”. Use **named imports** so dead code drops out.
+So you're looking at about 2 to 6 KB. The low end is one walk, the high end is everything.
+
+::: tip Use named imports
+If your bundler can't tree-shake, you get all of it, about 5.8 KB. Named imports let it drop what you don't use.
 :::
 
-## Documentation map
+## Where to go next
 
 **Getting started**
 
-- [Differences from traverse](/guide/vs-traverse): drop-in vs functional, what's new
+- [neotraverse vs traverse](/guide/vs-traverse): what's the same, what's new, which import to pick
 - [Options](/concepts/options): `immutable`, `maxDepth`, `signal`, `descendIntoMapSet`, `concurrency`
-- [Security](/concepts/security): prototype pollution, injection, DoS guard
+- [Security](/concepts/security): prototype pollution, and what to do with data you don't trust
 
 **Concepts**
 
-- [Types & traversal](/concepts/types): `getType()` matrix, JSON-like trees, Map/Set behaviour
-- [Context](/concepts/context): `ctx` reference, `block`, siblings
+- [Types](/concepts/types): what `getType()` returns, and how Maps, Sets, Dates and friends are handled
+- [Context](/concepts/context): everything on `ctx`, `block`, siblings
 
-**API reference** (reference + examples on each page)
+**API** (each page has examples)
 
 - [Core](/api/core): `map`, `forEach`, `reduce`, `paths`, `nodes`, `clone`, `get` / `set` / `has`
-- [Paths & metrics](/api/paths): string paths, `findPaths`, `select`, `count`, `getType`
+- [Paths](/api/paths): string paths, `findPaths`, `select`, `count`, `getType`
 - [Structural](/api/structural): `deleteWhere`, `prune`, `deepEqual`, `toJSON`, `freeze`, `diff`, `patch`
-- [Walk variants](/api/walk): `walk`, BFS, `skipWhere`, `groupBy`, `merge`, `dereference`
-- [Query](/api/query): `find`, `filter`, `some`, `every`
-- [Iteration](/api/iteration): `entries`, `values`, Map/Set leaves
-- [Async](/api/async): `forEachAsync`, `mapAsync`, concurrency, `AbortSignal`
+- [Walks](/api/walk): `walk`, breadth-first, `skipWhere`, `groupBy`, `merge`, `dereference`
+- [Queries](/api/query): `find`, `filter`, `some`, `every`
+- [Iteration](/api/iteration): `entries`, `values`, Maps and Sets
+- [Async](/api/async): `forEachAsync`, `mapAsync`, `concurrency`, `AbortSignal`
 
 **More**
 
-- [Legacy / Classic API](/migrating/legacy)
+- [The legacy API](/migrating/legacy)
 - [Migrating from traverse](/migrating/migration)
 - [Benchmarks](/reference/benchmarks)
 
-## Example index {#example-index}
+## Find an example {#example-index}
 
-Runnable snippets live next to each API on the pages above:
+Each API page has examples you can copy. Here's where to find the common ones:
 
-| Recipe                                  | Page                                                    |
-| --------------------------------------- | ------------------------------------------------------- |
-| In-place `forEach` (negatives → offset) | [Core → forEach](/api/core#forEach)               |
-| Immutable `map`                         | [Core → map](/api/core#map)                       |
-| Scrub circular refs                     | [Core → map](/api/core#map)                       |
-| Dot / JSON Pointer paths                | [Paths → getPath](/api/paths#getPath)             |
-| Find / filter paths                     | [Paths → findPaths](/api/paths#findPaths)         |
-| Redact secrets                          | [Structural → deleteWhere](/api/structural#prune) |
-| Freeze snapshot                         | [Structural → freeze](/api/structural#freeze)     |
-| Cycle-safe JSON                         | [Structural → toJSON](/api/structural#toJSON)     |
-| Diff / patch                            | [Structural → diff](/api/structural#diff)         |
-| Leaf `filter` / `reduce` sum            | [Query](/api/query)                               |
-| `block` / skip subtree                  | [Context](/concepts/context)                               |
-| `getType` branching                     | [Walk](/api/walk)                                 |
-| Async translate                         | [Async](/api/async)                               |
+| I want to…                              | Look here                                     |
+| --------------------------------------- | --------------------------------------------- |
+| Change values in place with `forEach`   | [Core → forEach](/api/core#forEach)           |
+| Get a changed copy with `map`           | [Core → map](/api/core#map)                   |
+| Remove circular references              | [Core → map](/api/core#map)                   |
+| Use dot paths or JSON Pointers          | [Paths → getPath](/api/paths#getPath)         |
+| Find where something is                 | [Paths → findPaths](/api/paths#findPaths)     |
+| Remove secrets                          | [Structural → deleteWhere](/api/structural#prune) |
+| Freeze a snapshot                       | [Structural → freeze](/api/structural#freeze) |
+| Turn a circular object into JSON        | [Structural → toJSON](/api/structural#toJSON) |
+| Diff two objects and patch one          | [Structural → diff](/api/structural#diff)     |
+| Get every leaf, or sum numbers          | [Queries](/api/query)                         |
+| Skip a part of the tree with `block`    | [Context](/concepts/context)                  |
+| Do different things for different types | [Walks](/api/walk)                            |
+| Translate strings with `await`          | [Async](/api/async)                           |
 
-## Builds & browser support
+## Which browsers and runtimes?
 
-The default `neotraverse` (functional) build is **ES2022** (Chrome/Edge 94+, Firefox 93+, Safari 15+, Node 18+, Deno, Bun). For the classic `this`-bound API and an ES2015 build for older targets, see the [**Legacy / Classic API**](/migrating/legacy).
+The default `neotraverse` build is ES2022. That's Chrome and Edge 94+, Firefox 93+, Safari 15+, Node 18+, Deno and Bun. If you need older targets, the [legacy API](/migrating/legacy) ships an ES2015 build with the old `this`-style callbacks.
 
-## Migrating from `traverse`
+## Coming from `traverse`?
 
-Start with [**Differences from traverse**](/guide/vs-traverse), then the [**Migration guide**](/migrating/migration) for install steps, side-by-side diffs, and the class→function table.
+Start with [neotraverse vs traverse](/guide/vs-traverse). Then the [migration guide](/migrating/migration) walks you through installing, the one-line swap, and moving to the functions.
 
 ## License
 

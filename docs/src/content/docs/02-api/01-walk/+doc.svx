@@ -1,19 +1,24 @@
 ---
 title: Walks
 redirect_from: guide/api/walk
+summary: Other ways to walk an object. Level by level, skipping parts, grouping values, merging two objects, and filling in $refs.
 ---
 
-Import as `import * as t from 'neotraverse'`.
+`forEach` and `map` go depth-first. These functions walk in other ways, or walk for a specific job.
+
+```ts
+import * as t from 'neotraverse';
+```
 
 ## walk {#walk}
 
-`t.walk(obj, cb, options?)` is the low-level depth-first walker behind `forEach` and `map`. It returns the (possibly mutated) root. Prefer `t.forEach` / `t.map` unless you need the same callback shape with a different return contract.
+`t.walk(obj, cb, options?)` is the low-level depth-first walker that `forEach` and `map` are built on. It gives you back the root (changed, if you changed it). You probably want `t.forEach` or `t.map`. Use this only if you need the same callback but a different return value.
 
 ## breadthFirst · mapBfs {#breadthFirst}
 
-`t.breadthFirst` and `t.mapBfs` traverse level-order. `breadthFirst` mutates in place like `forEach`; `mapBfs` clones first like `map`. Visit order differs from DFS, do not assume `isFirst` / `isLast` match sibling order in the queue.
+`t.breadthFirst` and `t.mapBfs` go level by level. All the values at one depth, then all the values one level down. `breadthFirst` changes the object in place like `forEach`. `mapBfs` copies it first like `map`.
 
-### Example
+The order is different from depth-first, so don't trust `isFirst` and `isLast` to match the sibling order here.
 
 ```ts
 import * as t from 'neotraverse';
@@ -29,9 +34,7 @@ t.breadthFirst(obj, (ctx) => {
 
 ## skipWhere {#skipWhere}
 
-Predicate helper that calls `ctx.block()`, equivalent to `if (pred(ctx, v)) ctx.block()` inside your callback. Compose with other logic in a single pass. See also [Context → block](/concepts/context#context-block).
-
-### Example
+`t.skipWhere(pred)` gives you a small helper that calls `ctx.block()` when `pred` is true. It's the same as writing `if (pred(ctx, v)) ctx.block()` in your callback. Use it next to your own logic in one pass. See also [Context → block](/concepts/context#context-block).
 
 ```ts
 import * as t from 'neotraverse';
@@ -44,9 +47,7 @@ t.forEach(tree, (ctx, v) => {
 
 ## groupBy {#groupBy}
 
-One walk; buckets every visited value: `Map<PropertyKey, any[]>`. Usually combine with `ctx.isLeaf` or `typeof` so the root object does not land in a bucket.
-
-### Example
+`t.groupBy(obj, fn)` walks once and puts every value in a bucket, keyed by what `fn` returns. You get a `Map<PropertyKey, any[]>`. It visits the root too, so check `ctx.isLeaf` or `typeof` to keep the root out of your real buckets.
 
 ```ts
 import * as t from 'neotraverse';
@@ -61,9 +62,9 @@ buckets.get('even'); // [2]
 
 ## merge {#merge}
 
-`t.merge(target, source, options?)` returns a **new** tree (does not mutate `target`). Plain objects and `Map` entries merge recursively; arrays take indices from `source` (length follows `source`, default **`array: 'replace'`**). Use `{ array: 'concat' }` to append.
+`t.merge(target, source, options?)` deep-merges two objects into a **new** one. `target` isn't changed. Plain objects and `Map` entries merge all the way down.
 
-### Example
+What about arrays? By default (`array: 'replace'`) the array from `source` wins, length and all. Pass `{ array: 'concat' }` to add them on the end.
 
 ```ts
 import * as t from 'neotraverse';
@@ -78,9 +79,7 @@ t.merge(target, source);
 
 ## dereference {#dereference}
 
-Resolve local JSON Pointer `$ref` objects (`{ "$ref": "#/definitions/Foo" }`) on a clone. External URL refs are left unchanged (`localOnly` defaults to `true`).
-
-### Example
+`t.dereference(doc)` fills in every local `$ref` (like `{ "$ref": "#/definitions/Foo" }`) in a JSON Schema or OpenAPI file. It works on a copy. Refs to outside URLs are left alone (`localOnly` is `true` by default).
 
 ```ts
 import * as t from 'neotraverse';
@@ -96,9 +95,7 @@ out.node; // { type: 'string' }
 
 ## getType {#getType}
 
-Use `t.getType(ctx.node)` inside `t.map` / `t.forEach`. Full matrix: [Types & traversal](/concepts/types).
-
-### Example
+Call `t.getType(ctx.node)` inside `t.map` or `t.forEach` to do different things for different kinds of values. The full list is on [Types](/concepts/types).
 
 ```ts
 import * as t from 'neotraverse';
